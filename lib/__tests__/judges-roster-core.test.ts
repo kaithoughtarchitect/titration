@@ -320,7 +320,7 @@ check(
     "auto, no CLI installed, key set, no Player -> 3 distinct metered OpenRouter families in roster file order",
     autoNoCliWithKey.ok === true
       && autoNoCliWithKey.ok
-      && autoNoCliWithKey.panel.map((j) => j.id).join(",") === "openai/gpt-6.1-terra,moonshotai/kimi-k3,deepseek/deepseek-v4-pro-0813",
+      && autoNoCliWithKey.panel.map((j) => j.id).join(",") === "openai/gpt-6.1-terra,moonshotai/kimi-k3.1-pro,deepseek/deepseek-v4-pro-0813",
     JSON.stringify(autoNoCliWithKey),
   );
 }

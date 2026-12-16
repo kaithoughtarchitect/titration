@@ -70,6 +70,13 @@ const COMMISSION_ORDER = [
   "deepseek/deepseek-v4.1-flash",
   "x-ai/grok-4.7",
   "openai/gpt-6.1-terra",
+  "openai/gpt-6.2-sol",
+  "moonshotai/kimi-k3.1-pro",
+  "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "minimax/minimax-m4",
+  "google/gemini-4-neon",
+  "qwen/qwen4-max",
 ] as const;
 
 function throws(fn: () => unknown): string | null {
@@ -127,7 +134,7 @@ check(
 check(
   "candidate ids match commissioned order",
   REFEREE_CATALOG_CANDIDATE_IDS.length === COMMISSION_ORDER.length
-    && REFEREE_CATALOG_CANDIDATE_IDS.length === 24
+    && REFEREE_CATALOG_CANDIDATE_IDS.length === 31
     && REFEREE_CATALOG_CANDIDATE_IDS.every((id, i) => id === COMMISSION_ORDER[i]),
   REFEREE_CATALOG_CANDIDATE_IDS.join(","),
 );
@@ -176,6 +183,13 @@ const FAMILY_EXPECT: Record<(typeof COMMISSION_ORDER)[number], (typeof REFEREE_C
   "deepseek/deepseek-v4.1-flash": "deepseek",
   "x-ai/grok-4.7": "x-ai",
   "openai/gpt-6.1-terra": "openai",
+  "openai/gpt-6.2-sol": "openai",
+  "moonshotai/kimi-k3.1-pro": "moonshotai",
+  "z-ai/glm-5.4": "z-ai",
+  "deepseek/deepseek-v4.1-flash-1214": "deepseek",
+  "minimax/minimax-m4": "minimax",
+  "google/gemini-4-neon": "google",
+  "qwen/qwen4-max": "qwen",
 };
 for (const id of REFEREE_CATALOG_CANDIDATE_IDS) {
   check(
@@ -194,19 +208,19 @@ check(
 
 const liveAdmitted = admittedCatalogEntries(admissionRaw.candidates);
 const LIVE_ADMITTED_IDS = [
-  "moonshotai/kimi-k3",
   "deepseek/deepseek-v4-pro-0813",
-  "z-ai/glm-5.3",
-  "minimax/minimax-m3",
-  "google/gemini-3.8-flash",
   "z-ai/glm-5.3-flash",
-  "qwen/qwen3.8-max-0902",
   "meta/muse-spark-1.3",
-  "openai/gpt-6-sol",
   "openai/gpt-6-luna",
-  "deepseek/deepseek-v4.1-flash",
   "x-ai/grok-4.7",
   "openai/gpt-6.1-terra",
+  "openai/gpt-6.2-sol",
+  "moonshotai/kimi-k3.1-pro",
+  "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "minimax/minimax-m4",
+  "google/gemini-4-neon",
+  "qwen/qwen4-max",
 ] as const;
 check(
   "live admission is the U1/U2-proven ids",

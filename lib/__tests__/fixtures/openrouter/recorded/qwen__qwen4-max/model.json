@@ -1,0 +1,97 @@
+{
+  "id": "qwen/qwen4-max",
+  "canonical_slug": "qwen/qwen4-max-20261115",
+  "hugging_face_id": null,
+  "is_open_weight": false,
+  "name": "Qwen: Qwen4 Max",
+  "created": 1794795526,
+  "description": "Qwen4 Max is the flagship model in Alibaba's Qwen4 series. It accepts text, image, and video input and returns text, with a 1M-token context window and reasoning enabled by default....",
+  "context_length": 1000000,
+  "architecture": {
+    "modality": "text+image+video->text",
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Qwen",
+    "instruct_type": null
+  },
+  "pricing": {
+    "prompt": "0.000001425",
+    "completion": "0.000004275",
+    "input_cache_read": "0.00000007125",
+    "input_cache_write": "0.00000178125"
+  },
+  "top_provider": {
+    "context_length": 1000000,
+    "max_completion_tokens": 131072,
+    "is_moderated": false
+  },
+  "per_request_limits": null,
+  "supported_parameters": [
+    "frequency_penalty",
+    "include_reasoning",
+    "logprobs",
+    "max_tokens",
+    "presence_penalty",
+    "reasoning",
+    "reasoning_effort",
+    "response_format",
+    "seed",
+    "stop",
+    "structured_outputs",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_k",
+    "top_logprobs",
+    "top_p"
+  ],
+  "default_parameters": {},
+  "supported_voices": null,
+  "knowledge_cutoff": null,
+  "expiration_date": null,
+  "links": {
+    "details": "/api/v1/models/qwen/qwen4-max-20261115/endpoints"
+  },
+  "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+  ],
+  "benchmarks": {
+    "design_arena": [],
+    "artificial_analysis": {
+      "intelligence_index": 43,
+      "coding_index": null,
+      "agentic_index": null,
+      "finance_and_accounting_index": 54,
+      "strategy_and_ops_index": 57,
+      "legal_index": 50,
+      "healthcare_and_medical_index": 48,
+      "engineering_index": 50,
+      "economics_index": 51,
+      "cyber_index": null,
+      "openness_index": null,
+      "multilingual_index": null,
+      "decision_index": null,
+      "coding_agent_index": null
+    }
+  },
+  "reasoning": {
+    "mandatory": false,
+    "default_enabled": true,
+    "supported_efforts": [
+      "xhigh",
+      "high",
+      "low",
+      "none"
+    ],
+    "default_effort": "high"
+  }
+}

@@ -34,6 +34,13 @@ const COMMISSIONED_IDS = [
   "deepseek/deepseek-v4.1-flash",
   "x-ai/grok-4.7",
   "openai/gpt-6.1-terra",
+  "openai/gpt-6.2-sol",
+  "moonshotai/kimi-k3.1-pro",
+  "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "minimax/minimax-m4",
+  "google/gemini-4-neon",
+  "qwen/qwen4-max",
 ] as const;
 
 const EFFORT_FILES = ["effort-low.json", "effort-medium.json", "effort-high.json"] as const;
@@ -165,7 +172,7 @@ const recordedProofFiles = listRecordedProofFiles(recordedDir);
 
 check(
   "commissioned set matches admission rows",
-  COMMISSIONED_IDS.length === rows.length && COMMISSIONED_IDS.length === 24,
+  COMMISSIONED_IDS.length === rows.length && COMMISSIONED_IDS.length === 31,
   `commissioned=${COMMISSIONED_IDS.length} rows=${rows.length}`,
 );
 check(

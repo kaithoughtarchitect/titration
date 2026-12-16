@@ -55,7 +55,7 @@ function baseConfirmInput(overrides: Partial<Parameters<typeof evaluateConfirmRe
     contentType: "application/json",
     origin: ALLOWED[0],
     allowedOrigins: ALLOWED,
-    rawBody: { token: TOKEN, judges: [{ id: "x-ai/grok-4.7" }, { id: "openai/gpt-6-sol" }, { id: "google/gemini-3.8-flash" }] },
+    rawBody: { token: TOKEN, judges: [{ id: "x-ai/grok-4.7" }, { id: "openai/gpt-6.2-sol" }, { id: "google/gemini-4-neon" }] },
     bodyParseError: false,
     expectedToken: TOKEN,
     alreadyAccepted: false,
@@ -115,7 +115,7 @@ check(
 {
   const r = resolveConfirmedJudges(
     roster,
-    [{ id: "x-ai/grok-4.7", effort: null }, { id: "openai/gpt-6-sol", effort: "low" }, { id: "google/gemini-3.8-flash", effort: null }],
+    [{ id: "x-ai/grok-4.7", effort: null }, { id: "openai/gpt-6.2-sol", effort: "low" }, { id: "google/gemini-4-neon", effort: null }],
     { playerFamily: "anthropic" },
   );
   check(
@@ -128,7 +128,7 @@ check(
   "resolveConfirmedJudges refuses a pick spanning fewer than 3 distinct families",
   resolveConfirmedJudges(
     roster,
-    [{ id: "openai/gpt-6-sol", effort: null }, { id: "openai/gpt-6-luna", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
+    [{ id: "openai/gpt-6.2-sol", effort: null }, { id: "openai/gpt-6-luna", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
     { playerFamily: "anthropic" },
   ).ok === false,
 );
@@ -136,7 +136,7 @@ check(
   "resolveConfirmedJudges refuses an unknown roster id",
   resolveConfirmedJudges(
     roster,
-    [{ id: "not-a-real-id", effort: null }, { id: "openai/gpt-6-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
+    [{ id: "not-a-real-id", effort: null }, { id: "openai/gpt-6.2-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
     { playerFamily: "anthropic" },
   ).ok === false,
 );
@@ -144,7 +144,7 @@ check(
   "resolveConfirmedJudges refuses the Player's own family",
   resolveConfirmedJudges(
     roster,
-    [{ id: "claude", effort: null }, { id: "openai/gpt-6-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
+    [{ id: "claude", effort: null }, { id: "openai/gpt-6.2-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
     { playerFamily: "anthropic" },
   ).ok === false,
 );
@@ -152,7 +152,7 @@ check(
   "resolveConfirmedJudges refuses an unverified door",
   resolveConfirmedJudges(
     roster,
-    [{ id: "grok", effort: null }, { id: "openai/gpt-6-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
+    [{ id: "grok", effort: null }, { id: "openai/gpt-6.2-sol", effort: null }, { id: "x-ai/grok-4.7", effort: null }],
     { playerFamily: "anthropic" },
   ).ok === false,
 );
@@ -160,7 +160,7 @@ check(
   "resolveConfirmedJudges refuses an effort the row does not declare",
   resolveConfirmedJudges(
     roster,
-    [{ id: "x-ai/grok-4.7", effort: "extreme" }, { id: "openai/gpt-6-sol", effort: null }, { id: "google/gemini-3.8-flash", effort: null }],
+    [{ id: "x-ai/grok-4.7", effort: "extreme" }, { id: "openai/gpt-6.2-sol", effort: null }, { id: "google/gemini-4-neon", effort: null }],
     { playerFamily: "anthropic" },
   ).ok === false,
 );
@@ -202,12 +202,12 @@ check(
   // token field that simply does not match the expected one is the 403 case (next
   // check) — that is the "compared in constant time (403 otherwise)" contract.
   "a body with no token field at all is refused 400 (shape), not 403",
-  evaluateConfirmRequest(baseConfirmInput({ rawBody: { judges: [{ id: "claude" }, { id: "openai/gpt-6-sol" }, { id: "x-ai/grok-4.7" }] } })).status === 400,
+  evaluateConfirmRequest(baseConfirmInput({ rawBody: { judges: [{ id: "claude" }, { id: "openai/gpt-6.2-sol" }, { id: "x-ai/grok-4.7" }] } })).status === 400,
 );
 check(
   "a wrong token is refused 403 (constant-time, not thrown)",
   evaluateConfirmRequest(baseConfirmInput({
-    rawBody: { token: "wrong-token-wrong-token-wrong-tk", judges: [{ id: "claude" }, { id: "openai/gpt-6-sol" }, { id: "x-ai/grok-4.7" }] },
+    rawBody: { token: "wrong-token-wrong-token-wrong-tk", judges: [{ id: "claude" }, { id: "openai/gpt-6.2-sol" }, { id: "x-ai/grok-4.7" }] },
   })).status === 403,
 );
 check(
@@ -222,7 +222,7 @@ check(
   "an invalid pick (Player family) is refused 400 with validatePick's message",
   (() => {
     const r = evaluateConfirmRequest(baseConfirmInput({
-      rawBody: { token: TOKEN, judges: [{ id: "claude" }, { id: "openai/gpt-6-sol" }, { id: "x-ai/grok-4.7" }] },
+      rawBody: { token: TOKEN, judges: [{ id: "claude" }, { id: "openai/gpt-6.2-sol" }, { id: "x-ai/grok-4.7" }] },
     }));
     return r.status === 400 && r.message.includes("Player's own vendor family");
   })(),
@@ -231,7 +231,7 @@ check(
   "an invalid pick (duplicate family) is refused 400 with validatePick's message",
   (() => {
     const r = evaluateConfirmRequest(baseConfirmInput({
-      rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6-sol" }, { id: "openai/gpt-6-luna" }, { id: "x-ai/grok-4.7" }] },
+      rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6.2-sol" }, { id: "openai/gpt-6-luna" }, { id: "x-ai/grok-4.7" }] },
     }));
     return r.status === 400 && r.message.includes("distinct families");
   })(),
@@ -240,7 +240,7 @@ check(
   "an unverified door in the pick is refused 400 with validatePick's message",
   (() => {
     const r = evaluateConfirmRequest(baseConfirmInput({
-      rawBody: { token: TOKEN, judges: [{ id: "grok" }, { id: "openai/gpt-6-sol" }, { id: "google/gemini-3.8-flash" }] },
+      rawBody: { token: TOKEN, judges: [{ id: "grok" }, { id: "openai/gpt-6.2-sol" }, { id: "google/gemini-4-neon" }] },
     }));
     return r.status === 400 && r.message.includes("not verified");
   })(),
@@ -379,7 +379,7 @@ check(
   const refused = evaluateConfirmRequest(baseConfirmInput({
     sutFamily: "deepseek",
     sutModel: "deepseek/deepseek-v4.1-flash",
-    rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6-sol" }, { id: "deepseek/deepseek-v4-pro-0813" }, { id: "x-ai/grok-4.7" }] },
+    rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6.2-sol" }, { id: "deepseek/deepseek-v4-pro-0813" }, { id: "x-ai/grok-4.7" }] },
   }));
   check(
     "a pick that includes the tested model's vendor is refused 400 server-side",
@@ -388,7 +388,7 @@ check(
   );
   const allowed = evaluateConfirmRequest(baseConfirmInput({
     sutFamily: "deepseek",
-    rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6-sol" }, { id: "google/gemini-3.8-flash" }, { id: "x-ai/grok-4.7" }] },
+    rawBody: { token: TOKEN, judges: [{ id: "openai/gpt-6.2-sol" }, { id: "google/gemini-4-neon" }, { id: "x-ai/grok-4.7" }] },
   }));
   check("a pick without the tested model's vendor is accepted", allowed.status === 200, JSON.stringify(allowed));
   const noSut = buildPickerPageModel({
@@ -454,7 +454,7 @@ check(
 
 // ── standing panel opt-in ("keep this panel") ────────────────────────────────
 {
-  const judges = [{ id: "x-ai/grok-4.7" }, { id: "openai/gpt-6-sol" }, { id: "google/gemini-3.8-flash" }];
+  const judges = [{ id: "x-ai/grok-4.7" }, { id: "openai/gpt-6.2-sol" }, { id: "google/gemini-4-neon" }];
   const none = evaluateConfirmRequest(baseConfirmInput());
   check("a confirm without standing carries standing: null (one-use, today's flow)", none.status === 200 && none.standing === null, JSON.stringify(none));
   const kept = evaluateConfirmRequest(baseConfirmInput({ rawBody: { token: TOKEN, judges, standing: { uses: 7, hours: 8 } } }));

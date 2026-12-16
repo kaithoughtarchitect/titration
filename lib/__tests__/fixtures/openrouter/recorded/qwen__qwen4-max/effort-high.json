@@ -1,0 +1,54 @@
+{
+  "id": "gen-1797454224-NLOpx6LVQOKjQL3FmAXy",
+  "object": "chat.completion",
+  "created": 1797454224,
+  "model": "qwen/qwen4-max",
+  "provider": "Alibaba",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "ok",
+        "refusal": null,
+        "reasoning": "The user asks to reply with the single word \"ok\".",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user asks to reply with the single word \"ok\".",
+            "format": "unknown",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 29,
+    "completion_tokens": 15,
+    "total_tokens": 44,
+    "cost": 0.00010545,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.00010545,
+      "upstream_inference_prompt_cost": 0.000041325,
+      "upstream_inference_completions_cost": 0.000064125
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 12,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

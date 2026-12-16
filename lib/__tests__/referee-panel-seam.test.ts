@@ -148,8 +148,8 @@ async function main(): Promise<void> {
       token: secret,
       judges: [
         { id: "x-ai/grok-4.7", effort: "high" },
-        { id: "openai/gpt-6-sol", effort: "medium" },
-        { id: "google/gemini-3.8-flash", effort: "low" },
+        { id: "openai/gpt-6.2-sol", effort: "medium" },
+        { id: "google/gemini-4-neon", effort: "low" },
       ],
     };
 
@@ -204,7 +204,7 @@ async function main(): Promise<void> {
     check(
       "the confirmed snapshot carries the 3 picked judges with their chosen efforts",
       afterConfirm?.confirmation_snapshot?.resolved.map((j) => `${j.id}:${j.effort}`).join(",")
-        === "x-ai/grok-4.7:high,openai/gpt-6-sol:medium,google/gemini-3.8-flash:low",
+        === "x-ai/grok-4.7:high,openai/gpt-6.2-sol:medium,google/gemini-4-neon:low",
       JSON.stringify(afterConfirm?.confirmation_snapshot),
     );
     check(

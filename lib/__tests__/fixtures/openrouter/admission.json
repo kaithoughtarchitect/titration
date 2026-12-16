@@ -12,7 +12,8 @@
     },
     {
       "id": "moonshotai/kimi-k3",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by moonshotai/kimi-k3.1-pro"
     },
     {
       "id": "qwen/qwen3.8-max",
@@ -35,7 +36,8 @@
     },
     {
       "id": "z-ai/glm-5.3",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by z-ai/glm-5.4"
     },
     {
       "id": "deepseek/deepseek-v4-flash-0731",
@@ -49,7 +51,8 @@
     },
     {
       "id": "minimax/minimax-m3",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by minimax/minimax-m4"
     },
     {
       "id": "minimax/minimax-m2.7-20260318:nitro",
@@ -73,7 +76,8 @@
     },
     {
       "id": "google/gemini-3.8-flash",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by google/gemini-4-neon"
     },
     {
       "id": "z-ai/glm-5.3-flash",
@@ -85,11 +89,13 @@
     },
     {
       "id": "qwen/qwen3.8-max-0902",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by qwen/qwen4-max"
     },
     {
       "id": "openai/gpt-6-sol",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by openai/gpt-6.2-sol"
     },
     {
       "id": "openai/gpt-6-luna",
@@ -97,7 +103,8 @@
     },
     {
       "id": "deepseek/deepseek-v4.1-flash",
-      "status": "admitted"
+      "status": "halted",
+      "reason": "retired from the roster 2026-12-16: superseded by deepseek/deepseek-v4.1-flash-1214"
     },
     {
       "id": "x-ai/grok-4.7",
@@ -105,6 +112,34 @@
     },
     {
       "id": "openai/gpt-6.1-terra",
+      "status": "admitted"
+    },
+    {
+      "id": "openai/gpt-6.2-sol",
+      "status": "admitted"
+    },
+    {
+      "id": "moonshotai/kimi-k3.1-pro",
+      "status": "admitted"
+    },
+    {
+      "id": "z-ai/glm-5.4",
+      "status": "admitted"
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "status": "admitted"
+    },
+    {
+      "id": "minimax/minimax-m4",
+      "status": "admitted"
+    },
+    {
+      "id": "google/gemini-4-neon",
+      "status": "admitted"
+    },
+    {
+      "id": "qwen/qwen4-max",
       "status": "admitted"
     }
   ]

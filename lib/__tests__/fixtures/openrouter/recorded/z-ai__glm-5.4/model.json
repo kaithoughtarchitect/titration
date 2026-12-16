@@ -1,0 +1,194 @@
+{
+  "id": "z-ai/glm-5.4",
+  "canonical_slug": "z-ai/glm-5.4-20261202",
+  "hugging_face_id": "zai-org/GLM-5.4",
+  "is_open_weight": true,
+  "name": "Z.ai: GLM 5.4",
+  "created": 1796186836,
+  "description": "GLM-5.4 is Z.ai's first flagship model with native vision capabilities, featuring Z.ai's first Loop Transformer architecture with enhanced reasoning and generalized coding capabilities.",
+  "context_length": 1048576,
+  "architecture": {
+    "modality": "text+image+video->text",
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Other",
+    "instruct_type": null
+  },
+  "pricing": {
+    "prompt": "0.0000014",
+    "completion": "0.0000044",
+    "input_cache_read": "0.00000026"
+  },
+  "top_provider": {
+    "context_length": 1048576,
+    "max_completion_tokens": 943718,
+    "is_moderated": false
+  },
+  "per_request_limits": null,
+  "supported_parameters": [
+    "frequency_penalty",
+    "include_reasoning",
+    "logit_bias",
+    "logprobs",
+    "max_tokens",
+    "min_p",
+    "presence_penalty",
+    "reasoning",
+    "reasoning_effort",
+    "repetition_penalty",
+    "response_format",
+    "seed",
+    "stop",
+    "strict_tool_schemas",
+    "structured_outputs",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_k",
+    "top_logprobs",
+    "top_p"
+  ],
+  "default_parameters": {
+    "temperature": 1,
+    "top_p": 0.95
+  },
+  "supported_voices": null,
+  "knowledge_cutoff": null,
+  "expiration_date": null,
+  "links": {
+    "details": "/api/v1/models/z-ai/glm-5.4-20261202/endpoints"
+  },
+  "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+  ],
+  "benchmarks": {
+    "design_arena": [
+      {
+        "arena": "agents",
+        "category": "androidnative",
+        "elo": 1219,
+        "win_rate": 56.1,
+        "rank": 12
+      },
+      {
+        "arena": "agents",
+        "category": "blender3d",
+        "elo": 1149,
+        "win_rate": 57.6,
+        "rank": 8
+      },
+      {
+        "arena": "agents",
+        "category": "codetovideo",
+        "elo": 1212,
+        "win_rate": 57.3,
+        "rank": 13
+      },
+      {
+        "arena": "agents",
+        "category": "fullstack",
+        "elo": 1376,
+        "win_rate": 60.6,
+        "rank": 6
+      },
+      {
+        "arena": "agents",
+        "category": "mobileapps",
+        "elo": 1293,
+        "win_rate": 61.3,
+        "rank": 5
+      },
+      {
+        "arena": "agents",
+        "category": "pdf",
+        "elo": 1283,
+        "win_rate": 63.3,
+        "rank": 7
+      },
+      {
+        "arena": "agents",
+        "category": "python-pptxslides",
+        "elo": 1151,
+        "win_rate": 51.7,
+        "rank": 22
+      },
+      {
+        "arena": "agents",
+        "category": "spreadsheet",
+        "elo": 1155,
+        "win_rate": 48.1,
+        "rank": 24
+      },
+      {
+        "arena": "models",
+        "category": "3d",
+        "elo": 1305,
+        "win_rate": 53.2,
+        "rank": 19
+      },
+      {
+        "arena": "models",
+        "category": "codecategories",
+        "elo": 1342,
+        "win_rate": 50.4,
+        "rank": 27
+      },
+      {
+        "arena": "models",
+        "category": "gamedev",
+        "elo": 1285,
+        "win_rate": 51,
+        "rank": 21
+      },
+      {
+        "arena": "models",
+        "category": "uicomponent",
+        "elo": 1307,
+        "win_rate": 50.4,
+        "rank": 17
+      },
+      {
+        "arena": "models",
+        "category": "website",
+        "elo": 1316,
+        "win_rate": 49.3,
+        "rank": 37
+      }
+    ],
+    "artificial_analysis": {
+      "intelligence_index": 42,
+      "coding_index": null,
+      "agentic_index": null,
+      "finance_and_accounting_index": 51,
+      "strategy_and_ops_index": 52,
+      "legal_index": 43,
+      "healthcare_and_medical_index": 44,
+      "engineering_index": 48,
+      "economics_index": 47,
+      "cyber_index": null,
+      "openness_index": null,
+      "multilingual_index": null,
+      "decision_index": null,
+      "coding_agent_index": null
+    }
+  },
+  "reasoning": {
+    "mandatory": true,
+    "default_enabled": true,
+    "supported_efforts": [
+      "max",
+      "high",
+      "low"
+    ],
+    "default_effort": "max"
+  }
+}

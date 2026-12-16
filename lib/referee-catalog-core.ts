@@ -61,6 +61,13 @@ export const REFEREE_CATALOG_CANDIDATE_IDS = [
   "deepseek/deepseek-v4.1-flash",
   "x-ai/grok-4.7",
   "openai/gpt-6.1-terra",
+  "openai/gpt-6.2-sol",
+  "moonshotai/kimi-k3.1-pro",
+  "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "minimax/minimax-m4",
+  "google/gemini-4-neon",
+  "qwen/qwen4-max",
 ] as const;
 export type RefereeCatalogCandidateId = (typeof REFEREE_CATALOG_CANDIDATE_IDS)[number];
 
@@ -93,6 +100,13 @@ export const REFEREE_CATALOG_FAMILY_BY_ID: {
   "deepseek/deepseek-v4.1-flash": "deepseek",
   "x-ai/grok-4.7": "x-ai",
   "openai/gpt-6.1-terra": "openai",
+  "openai/gpt-6.2-sol": "openai",
+  "moonshotai/kimi-k3.1-pro": "moonshotai",
+  "z-ai/glm-5.4": "z-ai",
+  "deepseek/deepseek-v4.1-flash-1214": "deepseek",
+  "minimax/minimax-m4": "minimax",
+  "google/gemini-4-neon": "google",
+  "qwen/qwen4-max": "qwen",
 };
 
 const CANDIDATE_ID_SET: ReadonlySet<string> = new Set(REFEREE_CATALOG_CANDIDATE_IDS);
