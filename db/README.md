@@ -41,7 +41,15 @@ only (a new table, no change to existing ones), so a server built before it keep
 working on a database that has it; the server that uses it needs it applied
 (`npm run migrate`). `referee_panel_status` reads it fail-open.
 
-## Adding migration `003` and beyond
+## `003_baseline_instrument.sql`
+
+Adds `baselines.instrument`: one nullable jsonb column for what a baseline freezes besides
+its rubric (held-out split, deterministic checks, capture fingerprint, the baseline's own
+capture band, the cost objective). Additive only. A server on a database without it works
+as before and refuses, before any judge is called, an `establish_baseline` call that asks
+for one of those features.
+
+## Adding migration `004` and beyond
 
 - Filename: `NNN_description.sql`, one greater than the highest existing number.
   No gaps — `scripts/migrate-core.ts` refuses an undeclared gap in the numbering.

@@ -87,6 +87,9 @@ export interface StartArgs {
   budget?: number;
   stall_threshold?: number;
   target_rate?: number;
+  // Cost-objective baselines only: keep iterating until the declared cost is down by at least
+  // this share (0..1). Ignored unless the baseline froze objective "cost".
+  target_cost_drop?: number;
   // The grading gates for this run, FROZEN at turn 1 and applied identically to every
   // turn. This is the ONLY door: goal_titrate_step deliberately does not take them.
   thresholds?: Thresholds;
@@ -105,6 +108,7 @@ export interface StartResult {
   budget: number;
   stall_threshold: number;
   target_rate: number;
+  objective: "quality" | "cost"; // read from the frozen baseline, never from the caller
   ledger_context: LedgerContext; // B5 flywheel: advisory failed-edit memory for this goal (never gates the run)
   poll: string;
 }
@@ -146,6 +150,9 @@ export async function startGoalTitrate(args: StartArgs): Promise<StartResult> {
     stall_threshold: posInt(args.stall_threshold, DEFAULTS.stall_threshold),
     target_rate: clamp01(args.target_rate, DEFAULTS.target_rate),
     sub_objectives: lockSubObjectives(Object.keys(baseline.per_mode ?? {})),
+    ...(baseline.instrument?.objective === "cost"
+      ? { objective: "cost" as const, target_cost_drop: clamp01(args.target_cost_drop, 0) }
+      : {}),
     ...(args.thresholds ? { thresholds: { ...args.thresholds } as Readonly<Record<string, number>> } : {}),
     capture: args.capture === true, // B5: the run's capture policy is FROZEN here (turn-1 freeze), read at the terminal step
   };
@@ -173,6 +180,7 @@ export async function startGoalTitrate(args: StartArgs): Promise<StartResult> {
     budget: config.budget,
     stall_threshold: config.stall_threshold,
     target_rate: config.target_rate,
+    objective: config.objective ?? "quality",
     ledger_context,
     poll: POLL_HINT,
   };
@@ -260,6 +268,7 @@ function toTurnVerdict(v: VerifyResult): TurnVerdict {
     failure_origin: v.failure_origin,
     confidence: v.confidence,
     per_mode_candidate: v.per_mode.candidate,
+    cost_change: v.cost?.change ?? null,
   };
 }
 
@@ -366,6 +375,9 @@ export async function stepGoalTitrateWithDependencies(
         ...(args.player_model ? { player_model: args.player_model, player_family: args.player_family } : {}),
         // The RUN's thresholds, frozen at turn 1 — never this call's. See StepArgs.
         ...(config.thresholds ? { thresholds: config.thresholds as Thresholds } : {}),
+        // The same declared rig is also held against what the BASELINE froze: verify only
+        // compares the names the baseline declared, so extra per-turn entries are harmless.
+        ...(args.fingerprint && Object.keys(args.fingerprint).length > 0 ? { fingerprint: args.fingerprint } : {}),
       },
       opts.beforeProviderCall ? { beforeProviderCall: opts.beforeProviderCall } : {},
     );

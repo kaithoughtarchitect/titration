@@ -15,6 +15,7 @@ import { DEFAULT_PANEL, parseJudgePanelTrace, snapshotPanel, type JudgePanelTrac
 // import back would close a runtime cycle. `import type` is erased at compile time.
 import type { RowGrade } from "./verify";
 import { shouldBindPerRowColumn } from "./baseline-retention-core";
+import { parseStoredInstrument, type BaselineInstrument } from "./baseline-instrument-core";
 
 export interface ModeRate { rate: number; n: number }
 
@@ -37,6 +38,13 @@ export interface NewBaseline {
    * default path, and existing callers' write behavior is byte-identical.
    */
   per_row?: RowGrade[] | null;
+  /**
+   * What is frozen with the baseline besides the rubric (db/003): the held-out split, the
+   * deterministic checks, the declared capture rig, the baseline's own capture band, the cost
+   * objective. `null`/omitted = none, and the INSERT then never names the column — so an
+   * unmigrated database is unaffected unless a caller asks for one of them.
+   */
+  instrument?: BaselineInstrument | null;
 }
 
 /**
@@ -55,7 +63,11 @@ export interface LoadedJudgePanel {
   unreadable?: UnreadableJudgePanel;
 }
 
-export interface BaselineRow extends Omit<NewBaseline, "judge_panel" | "per_row"> {
+export interface BaselineRow extends Omit<NewBaseline, "judge_panel" | "per_row" | "instrument"> {
+  /** `null` = the baseline froze no instrument extras (or the column is absent — db/003 not applied). */
+  instrument?: BaselineInstrument | null;
+  /** Set when a stored instrument could not be read. Grading must refuse: an unreadable gate is never skipped. */
+  instrument_unreadable?: string;
   id: string;
   tenant: string;
   /** `null` = stored panel failed its parse — see judge_panel_unreadable; grading must refuse. */
@@ -218,6 +230,32 @@ export async function hasPerRowColumn(): Promise<boolean> {
   return baselinePerRowColumn;
 }
 
+function isMissingInstrumentColumn(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  return e?.code === "42703" && /instrument/.test(String(e?.message ?? ""));
+}
+
+// db/003 probe, cached the same way as the per_row probe above and for the same reason: a
+// migration can land on a live database mid-process. Used by establishBaseline (refuse BEFORE
+// paying judges when a caller asks for something the column would hold). The LOAD path does
+// not use it: a stale "absent" there would drop a stored instrument.
+let baselineInstrumentColumn: boolean | null = null;
+let baselineInstrumentProbedAt = 0;
+
+export async function hasInstrumentColumn(): Promise<boolean> {
+  const now = Date.now();
+  if (baselineInstrumentColumn !== null && now - baselineInstrumentProbedAt < PER_ROW_REPROBE_MS) {
+    return baselineInstrumentColumn;
+  }
+  const found = await sql`
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'baselines' and column_name = 'instrument'
+    limit 1`;
+  baselineInstrumentColumn = found.length > 0;
+  baselineInstrumentProbedAt = now;
+  return baselineInstrumentColumn;
+}
+
 // Insert a frozen baseline; returns its id. Tenant-scoped + writable-guarded
 // (`__base__` is rejected — a baseline is per-tenant verdict-engine state).
 export async function insertBaseline(tenant: string, b: NewBaseline): Promise<{ baseline_id: string }> {
@@ -231,7 +269,24 @@ export async function insertBaseline(tenant: string, b: NewBaseline): Promise<{ 
   // makes "existing callers' write behavior is identical" literally true at the SQL level.
   // The retain arm is the same statement plus one column, and it stays LOUD: no 42703 catch here,
   // because per_row is part of the PRIMARY insert and a failed write must fail the insert.
-  const rows = !shouldBindPerRowColumn(b.per_row)
+  // THIRD ARM (db/003): only when the baseline freezes instrument extras. It names the
+  // instrument column, and per_row beside it when rows are retained too, and it stays LOUD for
+  // the same reason the retain arm does. The two arms below are untouched.
+  const rows = b.instrument != null
+    ? await sql`
+        insert into baselines
+          (tenant_id, goal, system_ref, corpus_ref, rubric_text, rubric_hash,
+           baseline_rate, effective_n, agreement, per_mode, per_judge, judge_panel, reproduced,
+           per_row, instrument)
+        values
+          (${tid}, ${b.goal}, ${b.system_ref ?? null}, ${b.corpus_ref ?? null},
+           ${b.rubric_text}, ${b.rubric_hash}, ${b.baseline_rate}, ${b.effective_n},
+           ${b.agreement}, ${sql.json(b.per_mode as any)}, ${sql.json(b.per_judge as any)},
+           ${panelJson}, ${b.reproduced},
+           ${shouldBindPerRowColumn(b.per_row) ? sql.json(b.per_row as any) : null},
+           ${sql.json(b.instrument as any)})
+        returning id`
+    : !shouldBindPerRowColumn(b.per_row)
     ? await sql`
         insert into baselines
           (tenant_id, goal, system_ref, corpus_ref, rubric_text, rubric_hash,
@@ -284,21 +339,27 @@ async function loadBaselineWith(
   withRowsRequested: boolean,
 ): Promise<BaselineRow> {
   const tid = await tenantId(tenant);
+  // db/003: the instrument is ALWAYS asked for. Only a database that answers "no such
+  // column" is read without it (see readRows below) — never a cached guess, because a
+  // baseline loaded without its instrument would be graded without the gates it froze.
+  let instrumentColumn = sql`, instrument`;
   // DEFAULT arm: column list textually unchanged from pre-040. Every verdict-path consumer
   // (verify, goal-titrate start, the MCP advisory pre-read, the durable postSuccess capture) takes
   // this arm and never fetches per_row — no read amplification on the paid paths.
   const withoutRows = () => sql`
     select id, goal, system_ref, corpus_ref, rubric_text, rubric_hash,
            baseline_rate, effective_n, agreement, per_mode, per_judge, judge_panel, reproduced, created_at
+           ${instrumentColumn}
     from baselines
     where id = ${baselineId} and tenant_id = ${tid}`;
   const withRows = () => sql`
     select id, goal, system_ref, corpus_ref, rubric_text, rubric_hash,
            baseline_rate, effective_n, agreement, per_mode, per_judge, judge_panel, reproduced, created_at,
-           per_row
+           per_row ${instrumentColumn}
     from baselines
     where id = ${baselineId} and tenant_id = ${tid}`;
 
+  const readRows = async (): Promise<any[]> => {
   let rows: any[];
   if (!withRowsRequested) {
     rows = await withoutRows();
@@ -321,6 +382,17 @@ async function loadBaselineWith(
       );
       rows = await withoutRows();
     }
+  }
+  return rows;
+  };
+  let rows: any[];
+  try {
+    rows = await readRows();
+  } catch (error) {
+    if (!isMissingInstrumentColumn(error)) throw error;
+    // db/003 is not applied here, so no baseline in this database has an instrument.
+    instrumentColumn = sql``;
+    rows = await readRows();
   }
   const [r] = rows;
   if (!r) throw new Error(`baseline '${baselineId}' not found in tenant '${tenant}'`);
@@ -351,6 +423,13 @@ async function loadBaselineWith(
     })(),
     reproduced: r.reproduced,
     created_at: r.created_at,
+    ...(() => {
+      const loaded = parseStoredInstrument(r.instrument);
+      return {
+        instrument: loaded.instrument,
+        ...(loaded.unreadable ? { instrument_unreadable: loaded.unreadable } : {}),
+      };
+    })(),
     // `null` here means NOT LOADED on the default arm, and NOT RETAINED on the withRows arm.
     // Present only on the detail arm; the plain arm's BaselineRow has no such members.
     ...(withRowsRequested ? (() => {

@@ -4,7 +4,7 @@
 //   (a) hosted-product mechanics that don't exist in this self-hosted build
 //       leaking back into the docs — see FORBIDDEN_PATTERN below for the exact
 //       list; and
-//   (b) a tool name that doesn't exist on the local 19-tool MCP surface being
+//   (b) a tool name that doesn't exist on the local 20-tool MCP surface being
 //       mentioned as if it were callable.
 //
 // This file necessarily contains the strings in FORBIDDEN_PATTERN as literal
@@ -51,7 +51,7 @@ const FORBIDDEN_PATTERN = new RegExp(
 );
 
 // ---------------------------------------------------------------------------
-// (b) Every tool name the skills may call — the local server's exact 19-tool
+// (b) Every tool name the skills may call — the local server's exact 20-tool
 // surface (server/mcp-server.ts TRUSTED_LOCAL_TOOL_NAMES + the three picker
 // tools it adds: referee_panel_mint, referee_panel_status, referee_panel_revoke).
 // ---------------------------------------------------------------------------
@@ -70,6 +70,7 @@ const KNOWN_TOOLS = new Set([
   "goal_titrate_step",
   "harness_design",
   "harness_validate",
+  "corpus_audit",
   "propose_cards",
   "edge_propose",
   "referee_panel_mint",
@@ -89,12 +90,13 @@ const TOOL_PREFIXES = [
   "job_",
   "goal_titrate",
   "harness_",
+  "corpus_audit",
   "propose_",
   "edge_",
   "referee_panel_",
 ];
 
-// Real INPUT FIELD names on the 19 tools' own schemas that happen to share a
+// Real INPUT FIELD names on the 20 tools' own schemas that happen to share a
 // tool prefix (e.g. card_get's `card_ref` argument starts with "card_", same
 // as the tool card_search). These are not tool calls and are allowed.
 const ALLOWED_NON_TOOL_IDENTIFIERS = new Set([
@@ -153,7 +155,7 @@ function main() {
         );
       }
 
-      // (b) backticked, tool-prefixed identifiers not in the 19-tool list.
+      // (b) backticked, tool-prefixed identifiers not in the 20-tool list.
       const backtickRe = /`([A-Za-z][A-Za-z0-9_]*)`/g;
       let m;
       while ((m = backtickRe.exec(line)) !== null) {
@@ -162,7 +164,7 @@ function main() {
         if (KNOWN_TOOLS.has(identifier)) continue;
         if (ALLOWED_NON_TOOL_IDENTIFIERS.has(identifier)) continue;
         violations.push(
-          `${relPath}:${lineNo}: '${identifier}' looks like a tool call but is not one of the 19 local tools -- ${line.trim()}`,
+          `${relPath}:${lineNo}: '${identifier}' looks like a tool call but is not one of the 20 local tools -- ${line.trim()}`,
         );
       }
     });
@@ -192,7 +194,7 @@ function main() {
   }
 
   console.log(
-    `skills/check-skills.mjs: clean -- ${files.length} file(s) scanned, no forbidden patterns, every tool-prefixed identifier is one of the 19 local tools.`,
+    `skills/check-skills.mjs: clean -- ${files.length} file(s) scanned, no forbidden patterns, every tool-prefixed identifier is one of the 20 local tools.`,
   );
 }
 

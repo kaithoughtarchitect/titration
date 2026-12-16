@@ -209,6 +209,7 @@ function establishDeps(runPanel: EstablishDependencies["runPanel"], inserted: Ne
       return { baseline_id: "baseline-family-gate-frozen" };
     },
     hasPerRowColumn: async () => true,
+    hasInstrumentColumn: async () => true,
     maybeDraftRefusalCandidate: async () => {},
     loadConfirmedReceipt: async () => {
       throw new Error("loadConfirmedReceipt should not run without panel_receipt_id");

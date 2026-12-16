@@ -23,6 +23,17 @@ machine against the user's own Postgres. `CLAUDE.md` imports this file; edit onl
 - Cards are advisory. They may annotate a result; they never change a numeric verdict.
 - A numeric verdict needs judges from **at least two distinct vendor families** that actually
   responded. Fewer, and the run is recorded as panel-degraded and never scored.
+- The one kind of row no judge sees is a row decided by a deterministic check frozen with the
+  baseline (`hard_checks`): a program's answer has no opinion in it to corroborate. Every row a
+  check does not decide still needs the two families. A check never runs the Player's code, and
+  the expected answers it compares against are the ones frozen with the baseline, never values a
+  later capture brings.
+- What a baseline froze besides the rubric (`baselines.instrument`: held-out split, checks,
+  capture fingerprint, capture band, cost objective) is applied on every later comparison. If it
+  cannot be read, `verify` refuses; it never grades without it. A caller of `verify` cannot
+  loosen it: not by a threshold, not by leaving an argument out, not by shipping part of the corpus.
+- A held-out case's grade is never returned or retained on its own. The slice is drawn from a
+  seed the engine generates; nothing the Player writes selects it.
 - The Player's own family never sits on the panel — checked when a baseline is established and
   again on every `verify` / `goal_titrate` / `goal_titrate_step`.
 - A baseline's panel is locked; later comparisons reuse it. Never grade a baseline with a
@@ -52,7 +63,7 @@ machine against the user's own Postgres. `CLAUDE.md` imports this file; edit onl
 npm run typecheck
 npm test                                   # offline suites + import-graph check
 docker compose up -d && npm run setup      # local database
-npx tsx scripts/smoke-schema.ts            # and smoke-projects, smoke-evolution, smoke-jobs, smoke-picker
+npx tsx scripts/smoke-schema.ts            # and smoke-projects, smoke-evolution, smoke-jobs, smoke-picker, smoke-baseline-instrument
 node scripts/scrub-check.mjs
 node skills/check-skills.mjs               # when touching skills/
 npm run retrieval:eval                     # when touching search, cards, or embeddings (needs an OpenRouter key)

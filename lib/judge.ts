@@ -10,6 +10,7 @@
 // dependency and "never leaves the server."
 
 import { callDoor } from "./judge-doors";
+import { JudgeReplyError, readJudgeReply } from "./judge-response-core";
 import type { JudgeDoor as CliJudgeDoor } from "./judge-doors-core";
 import { resolveOpenRouterApiKey } from "./provider-key";
 import { ProviderCredentialError } from "./provider-key-core";
@@ -439,10 +440,10 @@ async function callOpenRouter(
     throw new ProviderCredentialError("credential_invalid");
   }
   if (!res.ok) throw new OpenRouterHttpError(res.status);
-  const json: any = await res.json();
-  const content = json?.choices?.[0]?.message?.content;
-  if (!content || !String(content).trim()) throw new Error("OpenRouter returned empty content");
-  return parseJsonLoose(String(content));
+  // The reply must name the model that served it, match the judge the panel names, and
+  // be a finished answer — see judge-response-core.ts. A refused reply throws, so the
+  // judge drops off the panel instead of casting a vote it did not earn.
+  return parseJsonLoose(readJudgeReply(model, await res.json()));
 }
 
 // ── CLI doors (claude / codex / grok — the user's own subscription, $0 marginal) ─
@@ -487,6 +488,8 @@ async function callJudgeWithResolvedOpenRouterKey(
     return await run();
   } catch (e: any) {
     if (e instanceof ProviderCredentialError) throw e;
+    // A reply cut off at the token ceiling is cut off again at temperature 0.
+    if (e instanceof JudgeReplyError && !e.retryable) throw e;
     // CLI doors already retried process failures inside callDoor; only an
     // unparseable answer earns this layer's retry.
     if (j.door !== "openrouter" && !isJsonParseFailure(e)) throw e;

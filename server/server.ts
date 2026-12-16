@@ -58,4 +58,4 @@ resolveRepositoryProject = createRepositoryProjectResolver({
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-console.error("titration MCP server ready (stdio) — Memory: card_search/get/create/relate, run_capture, card_distill · Grading: referee_panel_mint/status (judge picker), classify_failure, establish_baseline, verify (sync/async), job_status, goal_titrate (+_step) · Harness design: harness_design, harness_validate · Extraction: propose_cards · Graph: edge_propose · Prompt: extract_learnings");
+console.error("titration MCP server ready (stdio) — Memory: card_search/get/create/relate, run_capture, card_distill · Grading: referee_panel_mint/status (judge picker), classify_failure, establish_baseline, verify (sync/async), job_status, goal_titrate (+_step) · Harness design: harness_design, harness_validate, corpus_audit · Extraction: propose_cards · Graph: edge_propose · Prompt: extract_learnings");

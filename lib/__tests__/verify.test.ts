@@ -505,6 +505,7 @@ function establishDeps(opts: {
       return { baseline_id: "baseline-frozen-1" };
     },
     hasPerRowColumn: async () => true,
+    hasInstrumentColumn: async () => true,
     maybeDraftRefusalCandidate: async () => {},
     loadConfirmedReceipt: opts.loadConfirmedReceipt ?? (async () => {
       throw new Error("loadConfirmedReceipt should not run without panel_receipt_id");

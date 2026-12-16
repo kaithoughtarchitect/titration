@@ -18,7 +18,7 @@ so far it has been tested on one simulated agent, so treat it as early
 
 ![The nine failure origins: only system-under-test means you should edit the prompt; the other eight are measurement, data, or pipeline problems](docs/images/nine-origins.png)
 
-An open-source **MCP server** with 19 tools. Self-hosted. Configuration examples for Claude Code, Codex and Cursor.
+An open-source **MCP server** with 20 tools. Self-hosted. Configuration examples for Claude Code, Codex and Cursor.
 [Five-slide overview (PDF)](docs/deck/titration-deck.pdf)
 
 ## Why you can trust the loop
@@ -32,6 +32,10 @@ An agent that iterates against a score will happily game the score. Titration is
   "better" always means better against the same yardstick.
 - **Noise is not a win.** A change inside the judges' disagreement band comes back
   `inconclusive`, never `passed`, and a gain that breaks another group of cases doesn't ship.
+- **Learning the test is not a win.** Titration can hold back a slice of your cases that your
+  agent doesn't read while it works. A gain that doesn't show up on that slice doesn't pass.
+- **The judge that answered is the judge you picked.** Each judge reply names the model that
+  produced it. A reply from a different model, or one cut off mid-answer, is thrown away.
 - **It tells you when it isn't the prompt.** Every failure is classified into one of nine
   origins. Only one of them means "edit the prompt"; the others point at your test set, your
   rubric, your judges or the code around the model.
@@ -202,9 +206,26 @@ and billed per token on OpenRouter models.
 | Area | Tools |
 | --- | --- |
 | Memory | `card_search`, `card_get`, `card_create`, `card_relate`, `card_distill`, `run_capture`, `propose_cards`, `edge_propose` |
-| Measurement design | `harness_design`, `harness_validate` |
+| Measurement design | `harness_design`, `harness_validate`, `corpus_audit` |
 | Grading | `referee_panel_mint`, `referee_panel_status`, `referee_panel_revoke`, `establish_baseline`, `verify`, `classify_failure`, `job_status` |
 | Improvement loop | `goal_titrate`, `goal_titrate_step` |
+
+### Optional safeguards on a baseline
+
+All of these are off unless you ask for them on `establish_baseline`. Each one is frozen with
+the baseline and applied on every later `verify`. They need migration `003` (`npm run migrate`).
+
+| Argument | What it does |
+| --- | --- |
+| `held_out_share` | Titration picks a share of the cases (per group, never by score) and returns their ids. Your agent still captures them but doesn't read their outputs or grades. `verify` reports that slice separately, and a gain that doesn't show there comes back `inconclusive` (`held-out-flat`). Needs an `id` on every row and the whole slice in every capture; gates once the slice has 10 gradeable rows. |
+| `corpus_selection` | Say how the cases were chosen. Cases picked because they failed fail less often on a fresh run, so `failure_selected` requires at least two labelled re-captures of the unchanged system. The amount the unchanged system moves between them is stored, and a later gain has to be larger. |
+| `fingerprint` | A `{name: value}` map of what must stay identical between captures: capture-script hash, corpus hash, lockfile hash. Pass it again on every `verify`. A changed or missing value turns a pass into `inconclusive` (`capture-drift`). |
+| `hard_checks` | Checks a program can decide (`json_valid`, `contains`, `matches`, `equals_expected`, and their negations) run before the judges. A row that fails one is a failure with no judge call. With `decides: "both"`, a row that satisfies all of them passes with no judge call. The expected answers are taken from the baseline rows and frozen. Titration reads only the row you sent; it never runs your code. |
+| `objective: "cost"` | For a system that already works and should get cheaper. Put a `cost` on every row (any one unit). `verify` passes when the cost fell by more than 5% and more than its own run-to-run spread, with the failure rate held. `goal_titrate` then converges on the saving. |
+
+`corpus_audit` is a separate, earlier step: it reads each case against your goal and rubric and
+flags the ones that are ambiguous, have a doubtful expected answer, cannot fail, or let a
+trivial reply pass. One model reads the cases, so treat a flag as a reason to look.
 
 ### Automatic repository memory
 
@@ -272,7 +293,7 @@ Unlike the 14 stateful tools, they **fail open**: if repository context cannot b
 still runs, without private context. A supplied `project` or nonblank `TITRATION_PROJECT` is a
 matching assertion here too; a mismatch refuses, and when discovery fails a supplied name is dropped,
 so it never reads another repository's memory. `ledger: false` skips the ledger and discovery.
-`harness_validate` is stateless and takes no project. Advisory context never changes a verdict.
+`harness_validate` and `corpus_audit` are stateless and take no project. Advisory context never changes a verdict.
 
 Legacy integrations using `createMcpServer` **without** a repository resolver retain their old
 selection: a valid nonblank explicit `project` wins after trimming; otherwise omitted/null/blank
