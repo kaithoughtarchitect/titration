@@ -53,6 +53,7 @@ export interface TurnVerdict {
   failure_origin: string | null; // verify gate-derived (e.g. judge-variance); informational here
   confidence: "low" | "medium" | "high" | null;
   per_mode_candidate: Record<string, { rate: number; n: number }>; // candidate per-mode rates = sub-objective rates
+  cost_change?: number | null; // declared cost, candidate / baseline − 1 (negative = cheaper); present when both sides priced their rows
 }
 
 // Candidate provenance belongs to the improvement attempt, never the frozen
@@ -115,6 +116,11 @@ export interface GoalTitrateConfig {
   // reproduction refusal) with nothing in the stored verdict recording it. Absent =
   // the engine defaults, which is what every pre-existing run already used.
   thresholds?: Readonly<Record<string, number>>;
+  // What the frozen baseline says has to be shown. Absent = a failure rate that has to fall
+  // (every run before this existed). "cost": the run converges on a confirmed saving with
+  // quality held — the per-mode targets are not the goal, the baseline's quality level is.
+  objective?: "cost";
+  target_cost_drop?: number; // cost objective: keep iterating until the declared cost is down by at least this share (default 0 = any confirmed saving)
   capture?: boolean; // B5 flywheel: locked at turn 1 — on a terminal run, promote a durable card back to the ledger (opt-in; default off). Carried config only; scoreTurn ignores it.
 }
 
@@ -144,6 +150,7 @@ export interface TurnOutcome {
   sub_objectives: SubObjectiveState[];
   overall_progress: number; // fraction of sub-objectives met (0..1)
   stall_turns: number; // run-level consecutive no-progress count
+  cost_change?: number | null; // cost objective: this turn's declared-cost change vs the baseline (the next turn's progress is measured against it)
   failure_origin: string | null; // set on a terminal decision (classifyStop); null while continuing
   reason: string;
 }
@@ -285,7 +292,17 @@ export function scoreTurn(
   // Run-level progress: an inconclusive turn never counts. Turn 1 (no prior) credits
   // a meaningful improvement vs the FROZEN baseline (or reaching every target);
   // later turns credit any sub that dropped meaningfully or newly met its target.
-  const progressed = inconclusive
+  const costRun = config.objective === "cost";
+  const costChange = typeof verdict.cost_change === "number" && Number.isFinite(verdict.cost_change) ? verdict.cost_change : null;
+  const priorCostChange = typeof prior?.cost_change === "number" ? prior.cost_change : null;
+  // A cost run progresses when a CONFIRMED saving went further than the last one (turn 1:
+  // below the baseline). A turn whose saving cost quality, or was too small to establish,
+  // did not pass and never counts.
+  const costProgressed =
+    !inconclusive && verdict.passed && verdict.floor_intact && costChange !== null && costChange < (priorCostChange ?? 0) - PROGRESS_EPS;
+  const progressed = costRun
+    ? costProgressed
+    : inconclusive
     ? false
     : !prior
       ? verdict.metric_delta < -PROGRESS_EPS || allMet
@@ -300,7 +317,8 @@ export function scoreTurn(
   //    `passed` alone is not enough — it means "better than baseline beyond noise",
   //    not "reached target"; the loop keeps iterating until every sub clears target.
   let decision: TurnDecision;
-  if (!inconclusive && verdict.passed && verdict.floor_intact && allMet) {
+  const costTargetMet = costChange !== null && -costChange >= (config.target_cost_drop ?? 0);
+  if (!inconclusive && verdict.passed && verdict.floor_intact && (costRun ? costTargetMet : allMet)) {
     decision = "converged";
   } else if (stall_turns >= config.stall_threshold) {
     decision = "critical-stall";
@@ -316,7 +334,11 @@ export function scoreTurn(
   const converged = decision === "converged";
 
   let reason: string;
-  if (converged) {
+  if (converged && costRun) {
+    reason =
+      `CONVERGED on turn ${turn_no}: declared cost down ${pct(-costChange!)} vs the baseline, verify passed with quality held ` +
+      `(failure rate ${pct(verdict.candidate_rate)} vs baseline ${pct(verdict.baseline_rate)}), floor intact.`;
+  } else if (converged) {
     reason =
       `CONVERGED on turn ${turn_no}: candidate failure rate ${pct(verdict.candidate_rate)} vs baseline ` +
       `${pct(verdict.baseline_rate)} (Δ ${pct(verdict.metric_delta)}), verify passed, floor intact, all ` +
@@ -348,6 +370,11 @@ export function scoreTurn(
     converged,
     inconclusive,
     progressed,
+    // The best CONFIRMED saving so far: a turn that did not pass (it broke quality, or its
+    // saving was too small to establish) never moves the bar the next turn is measured against.
+    ...(costRun
+      ? { cost_change: !inconclusive && verdict.passed && costChange !== null ? Math.min(costChange, priorCostChange ?? costChange) : priorCostChange }
+      : {}),
     sub_objectives,
     overall_progress,
     stall_turns,

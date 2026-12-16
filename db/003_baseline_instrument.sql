@@ -1,0 +1,13 @@
+-- ── baselines.instrument (what is frozen with a baseline besides the rubric) ──
+-- One nullable jsonb column holding the optional parts of the measuring instrument:
+--   { "objective":    "cost",                                 -- absent = a failure rate that has to fall
+--     "fingerprint":  { "<name>": "<value>" },                -- the capture rig the Player declared
+--     "selection":    "failure_selected" | "representative",  -- how the corpus was chosen
+--     "capture_band": <0..1>,                                 -- the unchanged system's run-to-run spread
+--     "split":        { "share", "seed", "held_out_ids", "cases", "rates": { "train", "held_out" } },
+--     "checks":       { "decides": "fail_only" | "both", "checks": [ ... ] },
+--     "cost":         { "mean", "n", "band" } }
+-- NULLABLE with NO DEFAULT: NULL means the baseline froze none of these, which is
+-- every baseline written before this migration. Additive only, so a server built
+-- before this migration keeps working against a database that has it.
+alter table baselines add column if not exists instrument jsonb;

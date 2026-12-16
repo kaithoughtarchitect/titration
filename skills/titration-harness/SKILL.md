@@ -58,9 +58,18 @@ step for this skill (that's `titration-improve`'s judge picker).
    (or the corpus, when the finding is a coverage gap), and validate again with the same facts. Scores
    move a few points between runs of an unchanged design; judge progress by the Criticals, not the
    number.
+   When the cases exist, **read them too — `corpus_audit`** `{ goal, rubric, cases }`. The nine checks
+   look at the design as a whole; this one reads each case and flags the ones whose result would
+   mislead: an input that reads two ways, a doubtful expected answer, a case that cannot fail, a
+   rubric that a trivial reply satisfies. It also counts repeated and near-identical inputs. One model
+   reads the cases, so a flag is a reason to look, not a finding. Fix or drop cases now, before any
+   baseline exists.
 3. **Scaffold and capture, in your own repo.** Once the design is approved ("scaffold it"), write the
    5 files from the manifest, run capture, and keep the resulting corpus wherever you keep test
-   fixtures in this repo. The harness's job ends there — grading the labels it produces is a separate
+   fixtures in this repo. Give every case a stable `id`, and have the capture script print a hash of
+   itself and of the corpus file: the improvement loop passes those as its `fingerprint`, so a rig
+   that changed between two captures is caught. If the cases were collected because they failed,
+   capture the unchanged system at least twice and say so (`corpus_selection: "failure_selected"`). The harness's job ends there — grading the labels it produces is a separate
    step, below.
 
 ## The grading boundary

@@ -56,6 +56,7 @@ function mkVerdict(p: Partial<TurnVerdict> = {}): TurnVerdict {
     failure_origin: p.failure_origin ?? null,
     confidence: p.confidence ?? "high",
     per_mode_candidate: p.per_mode_candidate ?? { all: { rate: candidate_rate, n: 20 } },
+    ...(p.cost_change !== undefined ? { cost_change: p.cost_change } : {}),
   };
 }
 
@@ -452,6 +453,37 @@ check(
     /name === "goal_titrate"\)?\s*\n?\s*result = await startGoalTitrate\(\{[^}]*thresholds: a\.thresholds/.test(mcpSource),
     "schema advertises thresholds but the handler drops them — silently ignored argument",
   );
+}
+
+// ── scoreTurn: a cost run converges on a confirmed saving, not on per-mode targets ──
+{
+  const costConfig = { ...mkConfig(), objective: "cost" as const, target_cost_drop: 0 };
+  // The failure rate sits at the baseline's 30%, far above target_rate 0: on a quality
+  // run this could never converge.
+  const held = { candidate_rate: 0.3, baseline_rate: 0.3, metric_delta: 0 };
+  const saved = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.3 }), null, costConfig, 1);
+  check("cost: a confirmed saving converges with the per-mode target unmet", saved.decision === "converged" && saved.cost_change === -0.3 && /declared cost down/.test(saved.reason), saved.reason);
+  const sameVerdictQualityRun = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.3 }), null, mkConfig(), 1);
+  check("cost: the same verdict on a quality run does not converge", sameVerdictQualityRun.decision !== "converged");
+  const notYet = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.1 }), null, { ...costConfig, target_cost_drop: 0.25 }, 1);
+  check("cost: a saving short of target_cost_drop keeps going, credited as progress", notYet.decision === "continue" && notYet.progressed && notYet.cost_change === -0.1);
+  const further = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.3 }), notYet, { ...costConfig, target_cost_drop: 0.25 }, 2);
+  check("cost: reaching target_cost_drop on a later turn converges", further.decision === "converged");
+  const flat = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.1 }), notYet, { ...costConfig, target_cost_drop: 0.25 }, 2);
+  check("cost: no further saving is a stalled turn", !flat.progressed && flat.stall_turns === 1 && flat.cost_change === -0.1);
+  const unclear = scoreTurn(mkVerdict({ ...held, passed: false, inconclusive: true, cost_change: -0.4 }), null, costConfig, 1);
+  check("cost: an inconclusive turn never converges or progresses", unclear.decision === "continue" && !unclear.progressed);
+  const cheapButWorse = scoreTurn(mkVerdict({ candidate_rate: 0.6, baseline_rate: 0.3, metric_delta: 0.3, passed: false, floor_intact: false, cost_change: -0.5 }), null, costConfig, 1);
+  check("cost: a saving that broke quality is not progress", cheapButWorse.decision === "continue" && !cheapButWorse.progressed);
+  // A failed turn must not move the bar: after a confirmed −10%, a quality-breaking −50%
+  // is discarded, so a later confirmed −20% is still progress.
+  const first = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.1 }), null, { ...costConfig, target_cost_drop: 0.4 }, 1);
+  const brokeQuality = scoreTurn(mkVerdict({ candidate_rate: 0.6, baseline_rate: 0.3, metric_delta: 0.3, passed: false, cost_change: -0.5 }), first, { ...costConfig, target_cost_drop: 0.4 }, 2);
+  const recovered = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.2 }), brokeQuality, { ...costConfig, target_cost_drop: 0.4 }, 3);
+  check("cost: a failed turn does not move the bar for the next one", brokeQuality.cost_change === -0.1 && !brokeQuality.progressed && recovered.progressed && recovered.cost_change === -0.2 && recovered.stall_turns === 0, JSON.stringify({ b: brokeQuality.cost_change, r: recovered.cost_change, p: recovered.progressed }));
+  const weaker = scoreTurn(mkVerdict({ ...held, passed: true, cost_change: -0.05 }), recovered, { ...costConfig, target_cost_drop: 0.4 }, 4);
+  check("cost: a weaker confirmed saving does not lower the bar", weaker.cost_change === -0.2 && !weaker.progressed);
+  check("cost: a quality run's outcome carries no cost field", !("cost_change" in sameVerdictQualityRun));
 }
 
 console.log(`\n${failures === 0 ? "ALL PASS" : failures + " FAILED"}`);

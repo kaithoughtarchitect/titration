@@ -41,8 +41,8 @@ Do not invent a project name from the folder or follow older instructions to pas
 Caller `project` and nonblank `TITRATION_PROJECT` are independent matching assertions, not
 routing overrides: invalid/conflicting values (including `default`/`__base__`) refuse.
 
-Keep the same repository context through `referee_panel_mint`, `referee_panel_status`, both
-tuned/holdout `establish_baseline` calls, `verify`, `job_status` (including timeout recovery),
+Keep the same repository context through `referee_panel_mint`, `referee_panel_status`,
+`establish_baseline`, `verify`, `job_status` (including timeout recovery),
 `goal_titrate`, every `goal_titrate_step`, and memory writes. IDs do not select another repository.
 Branches/worktrees/clones share only under equal current Git anchors: origin, otherwise sole remote,
 verified local links or the shared common directory. No basename/history inference; changed/lost
@@ -70,12 +70,12 @@ silent "no exclusion."
 
 ## `OUTPUT_ROW` — what you ship each turn
 
-An array of `{ output (required), mode?, input?, record?, capture?, id? }`.
+An array of `{ output (required), mode?, input?, record?, capture?, id?, expected?, cost? }`.
 
 **What reaches a judge** (exactly this, nothing else): `mode` (rendered as the
 authoritative BUCKET line), `record` (rendered as the authoritative RECORD block),
-`input` (rendered as INPUT context), and `output`. `id` and `capture` are measurement
-metadata and are never shown to a judge.
+`input` (rendered as INPUT context), and `output`. `id`, `capture`, `expected` and `cost` are
+measurement metadata and are never shown to a judge.
 
 - `output` — the captured model output to grade.
 - `mode` — optional bucket (e.g. `"edge"`, `"happy"`) → per-mode rates + regression alerts, AND the
@@ -90,7 +90,13 @@ metadata and are never shown to a judge.
   clear `significance_floor = max(noise_floor, band)`; label every row or none — a partially labelled corpus is refused before grading. The judge noise floor measures judge
   disagreement only — it cannot see capture-to-capture variance (field-measured at ~3× the floor), so
   single captures per candidate are single-draw comparisons.
-- `id` — traceability.
+- `id` — the case's id. Keep it the same on every capture: the held-out split and any per-case
+  comparison are keyed on it.
+- `expected` — optional expected value, read only by a deterministic check (`hard_checks`,
+  kind `equals_expected`).
+- `cost` — optional declared cost of producing the row, in one unit you keep the same on every capture
+  (currency, tokens, seconds). Price every row or none. Needed for a cost goal (see "When the goal is
+  cost" below).
 
 > **Client timeout note:** grading a normal corpus commonly exceeds a 5-minute client idle timeout.
 > In Claude Code, raise it with `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` under `env` in
@@ -207,56 +213,99 @@ change per turn. Declare it in `evolution.artifact_kind` (`prompt`, `code`, `con
 `other`). If the user asks about one specific change they already have in mind, that is a one-off
 `verify`, not the loop.
 
-## Held-out cases — check the winner on cases the loop never saw
+## Held-out cases — a fix has to work on cases you did not read
 
 The loop grades every turn on the same cases, so a prompt can learn those cases and still get worse
-on new inputs. To catch that, hold some cases back from the loop and grade the winner on them once, at
-the end. This uses only the tools below and adds a single grading pass.
+on new inputs. To catch that, Titration holds back a slice of the corpus. You still capture and ship
+those cases every turn, but you do not read them, and the verdict reports them separately.
 
-- **Split before the baseline.** If the corpus has **40 or more** cases, hold back 20% of them (at
-  least 20 — `verify` needs 20 scorable cases on each side, or it returns `inconclusive`). Pick them at
-  random within each `mode`, so every mode is on both sides. Write the held-back case ids to
-  `.titration/holdout/<system_ref>.json` before any spend. The rest are the **tuned** cases.
-- **Split fresh every run.** If a holdout file from an earlier run already exists, overwrite it with
-  a new split of today's corpus; never reuse an old split. A holdout is for one run's final check.
-- **Under 40 cases, run without a holdout.** Do not invent inputs to reach 40. The final report's
-  first line then says there was no holdout, and why (see "Output format" below).
-- **At any size, test the fix on inputs you did not use to write it.** Cases picked because they failed
-  can pass on a retest with no fix at all, so capture the baseline fresh instead of reusing the runs that
-  drew your attention. Under 40 cases, choose about a fifth of the cases at random before you start, and do
-  not read their outputs or grades while you work out the change. They stay in the corpus and count in the
-  verdict. Say in the report how many cases you kept unread.
-- **Two baselines, one rubric.** Establish a **tuned baseline** on the tuned cases and a **holdout
-  baseline** on the held-back cases, with the exact same rubric text, both at step 3. Only the tuned
-  baseline goes to `goal_titrate`.
-- **Keep the held-back cases out of the loop.** While the loop runs, run the system on the tuned cases
-  only, so held-back outputs never appear mid-loop. Run it on the held-back cases once, for the final
-  check. Never ship them in a `goal_titrate_step`, and never use their outputs or grades to decide a
-  change.
-- **If the holdout baseline is refused** (for example `reproduced=false`: the current prompt passes
-  those cases too often), carry on without a holdout; the final report's first line says so, with the
-  refusal reason. Do not re-split: that is more judge spend on the same corpus.
-- **Final check, once.** When the loop converges, run the winning prompt on the held-back cases and
-  call `verify { baseline_id: <holdout baseline>, candidate_outputs, player_model }`. Keep each case's
-  `id` and `mode` exactly as they were at the split. Only `passed` confirms the win. Anything else
-  (`inconclusive` or a regression) means the report leads with "likely overfit, don't ship" (see
-  "Output format" below). Do not restart the loop yourself — the user decides what happens next.
+- **Ask for the split on the baseline.** Pass `held_out_share: 0.2` to `establish_baseline`. If that
+  holds back fewer than 10 cases, raise the share until it holds back 10 (the maximum is `0.5`). Under
+  20 cases, pass `0.2` anyway: the slice is then reported on every verdict but is too small to block a
+  pass, and the final report says so.
+- **Give every case an `id`, and keep it.** The split is keyed on the id, and every later capture is
+  matched to it by the same id. A row without one is refused before any spend.
+- **Titration picks the cases, not you.** The result's `held_out.held_out_ids` lists them. The pick is
+  made per `mode`, does not look at any grade, and uses a random seed Titration generates, so it cannot
+  be steered. Write the ids to `.titration/holdout/<system_ref>.json`.
+- **Do not read the held-out cases.** From here on, do not open their inputs, outputs or grades to
+  decide a change, and do not quote them to the user. Have your capture script write their outputs
+  where you will not see them while you work. Reading them turns them into tuned cases.
+- **Ship the whole corpus every turn.** Leaving any held-out case out of `candidate_outputs` is refused.
+  With labelled captures, each capture is a full run of the corpus. The `per_mode` rates in the verdict
+  then cover only the cases you may read.
+- **Read the `held_out` block of each verdict.** It gives the failure rate before and after on both
+  slices. When the rate fell overall but not on the held-out cases, the verdict is `inconclusive` with
+  `failure_origin: "held-out-flat"`: the change fits the cases you read. Look for what it assumes about
+  those specific cases; do not go and read the held-out ones to find out.
+- **Capture the baseline fresh.** Cases picked because they failed can pass on a retest with no fix
+  at all. If that is how your cases were chosen, run the unchanged system on them at least twice,
+  label each run's rows with `capture`, and pass `corpus_selection: "failure_selected"`. Titration
+  then measures how much the unchanged system moves between runs and requires a fix to move more.
+  If the cases were sampled without looking at results, pass `corpus_selection: "representative"`.
+
+## Keeping the capture comparable
+
+A verdict credits the difference between two captures to your change. That holds only if nothing
+else changed.
+
+- **Declare the rig.** Pass `fingerprint` to `establish_baseline`: a small `{name: value}` map of what
+  must stay identical, such as a hash of the capture script, a hash of the corpus file, the lockfile
+  hash, and the model the system calls. Pass the same map, recomputed, on every `verify` and
+  `goal_titrate_step`: once a baseline has a fingerprint, a call without one cannot pass. Leave the
+  thing you are changing out of it.
+- **A changed value blocks a pass.** The verdict comes back `inconclusive` with
+  `failure_origin: "capture-drift"` and names what changed. Either capture again on the original rig,
+  or establish a new baseline on the new one. Do not drop the entry to get past it.
+
+## Checks a program can decide
+
+When part of the criterion is exact (the output must be valid JSON, must contain a field, must equal
+a known label, the recorded test run must show no failures), declare it as `hard_checks` on
+`establish_baseline` instead of asking judges. A row that fails a check is a failure with no judge
+call, which is cheaper and has no judge noise.
+
+- Kinds: `json_valid`, `contains`, `not_contains`, `matches`, `not_matches`, `equals_expected`. Each
+  reads the row's `output` by default, or its `record` with `target: "record"`.
+- `decides: "fail_only"` (the default) sends rows that satisfy every check on to the judges. Use
+  `decides: "both"` only when the checks are the whole criterion, because then no judge reads anything.
+- For `equals_expected`, put the expected answer in `expected` on the baseline rows and give every row
+  an `id`. Those answers are frozen with the baseline; later captures do not need to repeat them and
+  cannot change them.
+- Titration never runs your code. To use a test result, run the tests in your capture script, write
+  the result into `record`, and check it there.
+- The checks are frozen with the baseline, like the rubric. Agree them with the user before step 3.
+
+## When the goal is cost
+
+For a system that already works and should get cheaper or faster, pass `objective: "cost"` to
+`establish_baseline` and put a `cost` on every row.
+
+- The baseline does not have to show a failure. It has to be gradeable, so there is a quality level
+  to hold.
+- `verify` passes when the cost fell by more than 5% and by more than it moves between two runs of
+  the same configuration, and the failure rate did not rise by more than 5 points overall or on any mode.
+- Capture each configuration at least twice and label the rows with `capture`, so the run-to-run
+  movement of the cost is measured instead of assumed to be zero.
+- `goal_titrate` converges on the first confirmed saving. Pass `target_cost_drop` (for example `0.3`)
+  to keep going until the cost is down by that share.
+- A saving that costs quality is reported as not passed. Do not trade the two without asking the user.
 
 ## Baseline log — keep the history of each system's baselines
 
 Titration has no tool that lists baselines, and a new baseline carries no link to the one before it.
 Keep that history yourself, in one local file per system: `.titration/baselines/<system_ref>.json`.
 
-- **Add an entry after every baseline that is established**, tuned or holdout. Create the file if it
+- **Add an entry after every baseline that is established.** Create the file if it
   is missing. Append; never edit or delete earlier entries. Each entry:
 
   ```json
-  { "baseline_id": "<id>", "kind": "tuned | holdout", "corpus_ref": "<as passed, or null>", "cases": <number of baseline_outputs>, "spec": "<path>@<commit, or null>", "created_at": "<today, ISO date>" }
+  { "baseline_id": "<id>", "held_out": <number of held-out cases, or 0>, "corpus_ref": "<as passed, or null>", "cases": <number of baseline_outputs>, "spec": "<path>@<commit, or null>", "created_at": "<today, ISO date>" }
   ```
 
   `spec` names the `BEHAVIOR.md` the rubric came from, at the commit you read it. If the file has
-  uncommitted edits, use `<path>@sha256:<digest of the file>`. Without a spec, `spec` is null. A run without
-  a holdout writes one `tuned` entry; a run with one writes both. A refused baseline writes nothing.
+  uncommitted edits, use `<path>@sha256:<digest of the file>`. Without a spec, `spec` is null. A refused
+  baseline writes nothing.
 - **Before reusing an existing baseline** (a one-off `verify`, or a new `goal_titrate` on an old
   `baseline_id`), read its entry and tell the user its date, corpus and spec. If the cases the system sees
   today differ from that corpus, or the user says the inputs have changed, or the spec has changed since
@@ -276,7 +325,10 @@ Keep that history yourself, in one local file per system: `.titration/baselines/
    explicit "go." A "go" approves the rubric only — it does **not** skip picking judges (step 3).
 2. **Capture the baseline.** Run the CURRENT (pre-change) prompt/system over your corpus; collect the
    outputs as `OUTPUT_ROW`s. They must actually **reproduce the failure** — a baseline that can't
-   exhibit the bug measures nothing. Then split off the held-out cases (see "Held-out cases" above).
+   exhibit the bug measures nothing. Give every row an `id` (see "Held-out cases" above). Before you
+   spend on grading, you can call `corpus_audit { goal, rubric, cases }`: it reads each case and flags
+   the ones that are ambiguous, cannot fail, or let a trivial reply pass. Fix or drop those now, with
+   the user; never drop a case later because of how it scored.
 3. **Get a judge panel, then `establish_baseline`.** A baseline needs at least 2 distinct-vendor judges,
    and never one that shares the Player's family. Two ways to get there — pick one:
 
@@ -306,7 +358,7 @@ Keep that history yourself, in one local file per system: `.titration/baselines/
      - On `expired` or a timeout: **HALT**. Do not call `establish_baseline`. A pending ticket is not
        revived — mint a fresh one only if the user retries.
      - On `confirmed`: call `establish_baseline` in the same repository context with `panel_receipt_id` set to that `ticket_id`.
-     - **More than one baseline** (a holdout, or one baseline per label): mint ONE ticket with
+     - **More than one baseline** (for example one baseline per label): mint ONE ticket with
        `standing_uses` set to the number of baselines you will establish. The picker pre-ticks
        "Keep this panel for my next N baselines"; tell the human that ticking it means they will not
        be asked again for this run. If `referee_panel_status` then reports an active `standing_panel`,
@@ -331,10 +383,11 @@ Keep that history yourself, in one local file per system: `.titration/baselines/
    system_ref, player_model, panel_receipt_id | (rely on TITRATION_JUDGES), corpus_ref? }` grades the
    baseline via the resolved judges, **confirms it reproduces the failure** (else REFUSES with
    `reproduced=false`), **freezes the rubric** (`rubric_hash`), and returns a **`baseline_id`**.
-   With a holdout, call it twice with the same rubric: once with the tuned cases and once with the
-   held-back cases. Record both `baseline_id`s in the holdout file. Either way, add each new
-   baseline to the baseline log (see "Baseline log" above).
-4. **Start the loop — `goal_titrate`** `{ baseline_id (the tuned one, with a holdout), candidate: { name, version?, summary?,
+   Add `held_out_share`, and where they apply `corpus_selection`, `fingerprint`, `hard_checks` and
+   `objective` (see the sections above); they are frozen with the baseline. Write the returned
+   `held_out.held_out_ids` to the holdout file, and add the baseline to the baseline log (see
+   "Baseline log" above).
+4. **Start the loop — `goal_titrate`** `{ baseline_id, candidate: { name, version?, summary?,
    deferred_scope? }, player_model, budget?, target_rate?, ledger: true, capture: true }` →
    `{ job_id }`. Sub-objectives = the baseline's modes, locked at turn 1. `target_rate` default `0`
    (bug eliminated); omitted `budget` defaults to `20` turns. `capture` is locked here and promotes a
@@ -377,8 +430,8 @@ Keep that history yourself, in one local file per system: `.titration/baselines/
      result in the note. Repeat while `continue`.
 6. **Terminal.** Converged (a real, non-inconclusive improvement with every sub-objective ≤ target)
    OR stopped with a `failure_origin` (`goal-complete` / `turn-budget-reached` / `progress-stalled`) + a
-   per-turn audit trail. On convergence with a holdout, run the one final `verify` against the holdout
-   baseline (see "Held-out cases" above) before you report a win. The final report's first line
+   per-turn audit trail. Read the last verdict's `held_out` block (see "Held-out cases" above) before
+   you report a win. The final report's first line
    follows "Output format" below, whatever the loop concluded.
 7. **Optional — extract reusable learnings.** `capture: true` at step 4 already handled the terminal
    verdict (a FINDING on convergence, a REGRESSION on a stalled-or-exhausted run) automatically — no
@@ -462,12 +515,15 @@ Final report (after the terminal turn): your final message to the user starts wi
 lines, word for word, before any summary or table:
 
 ```
-Held-out check: passed on <n> cases the loop never saw.
-Improved on tuned cases, not confirmed on held-out cases: likely overfit, don't ship.
-No holdout: <reason — corpus under 40 cases, or the holdout baseline was refused: <refusal>>, so this result is measured only on the cases the loop tuned against.
+Held-out check: improved on the <n> held-out cases too.
+Improved on the cases I read, not on the held-out cases: likely overfit, don't ship.
+Held-out slice too small to count (<n> cases): this result is measured mainly on the cases I tuned against.
+No held-out slice: <reason>, so this result is measured only on the cases I tuned against.
 ```
 
-A run that did not converge leads with its `failure_origin` instead; there is no final check to run.
+The first line applies when the last verdict passed and its `held_out.generalizes` is true; the second
+when its `failure_origin` is `held-out-flat`; the third when `held_out.gated` is false. Any other run
+that did not converge leads with its `failure_origin` instead.
 
 ## Boundaries
 

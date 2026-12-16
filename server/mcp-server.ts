@@ -34,6 +34,7 @@ import { readLedger, captureVerdict, type LedgerContext } from "../lib/flywheel"
 import { harnessDesign } from "../lib/harness-design";
 import { CHANGE_TYPES } from "../lib/harness-design-core";
 import { harnessValidate } from "../lib/harness-validate";
+import { corpusAudit } from "../lib/corpus-audit";
 import { CARD_STATUSES, CARD_TYPES } from "../lib/card-contract-core";
 import { BASELINE_GOAL_LIMITS } from "../lib/experiment-brief-core";
 import { GOAL_TITRATE_TERMINAL_ORIGINS } from "../lib/goal-titrate-core";
@@ -377,24 +378,33 @@ const OUTPUT_ROW = {
   description:
     "one captured output to grade (shipped inline — the engine grades it, it never runs your code). " +
     "WHAT REACHES A JUDGE: mode (rendered as the authoritative BUCKET line), record (rendered as the authoritative RECORD block), " +
-    "input (rendered as INPUT context), and output. `id` is traceability only and is never shown to a judge.",
+    "input (rendered as INPUT context), and output. `id`, `capture`, `expected` and `cost` are never shown to a judge.",
   properties: {
     id: { type: "string", description: "optional row id (traceability; NEVER rendered to judges)" },
     mode: { type: "string", description: "optional bucket (e.g. Foundation state, archetype group) → per-mode rates + regression alerts. RENDERED to judges as the harness-supplied, authoritative BUCKET line, so a stratified rubric ('the bucket is given to you') is decidable" },
     input: { type: "string", description: "optional probe/input that produced the output (context only; not graded)" },
     record: { type: "string", description: "optional harness-supplied evidence of what actually happened when this row was captured (e.g. which tools ran, what the ledger shows). RENDERED to judges as the authoritative RECORD block, so provenance/scope rubric clauses are falsifiable instead of graded against the output's own self-report" },
     capture: { type: "string", description: "optional replicate-capture label (repeat-capture support): rows captured in the SAME run of one configuration share a label (e.g. 'pass-1'). Label EVERY row or NONE — a partially labeled corpus is refused before grading (the band would cover a different population than the rate). With ≥2 distinct labels the verdict reports capture_variance (per-replicate rates + the between-capture band) and the improvement claim must clear significance_floor = max(noise_floor, band) — the judge noise floor measures judge disagreement only and CANNOT see capture-to-capture variance, which field measurement put at ~3× the printed floor. NOT rendered to judges" },
+    expected: { type: "string", description: "optional expected value for this case, read ONLY by a deterministic check (hard_checks kind 'equals_expected' on establish_baseline). The values on the BASELINE rows are frozen by case id and are the answer key from then on: later captures need not ship `expected`, and a row that ships a different value is refused. NOT rendered to judges" },
+    cost: { type: "number", description: "optional declared cost of producing this row, as a non-negative number in ONE unit you keep the same on every capture (currency, tokens, seconds — the engine never interprets it). Price EVERY row or NONE; a partially priced corpus is refused before grading. With cost on both the baseline and the candidate, verify reports the cost change; on a baseline established with objective 'cost' it is what the verdict is about. NOT rendered to judges" },
     output: { type: "string", description: "the captured output to grade" },
   },
   required: ["output"],
 };
+const FINGERPRINT_PROP = {
+  type: "object",
+  description:
+    "optional capture fingerprint: an open {name: string} map (≤32 entries, name ≤64 chars, value ≤256) of what must be IDENTICAL on the baseline capture and every candidate capture — for example a hash of the capture script, a hash of the corpus file, the lockfile hash, the model the system under test calls. The engine never interprets the values and never looks at your repo; it freezes the map with the baseline and compares. Declare ONLY what must stay the same: the change under test does not belong here. On verify, a frozen name that comes back with a different value, or is not declared (declaring no fingerprint at all counts as every name missing), turns a would-be pass into `inconclusive` with failure_origin 'capture-drift', because something besides the change moved.",
+  additionalProperties: { type: "string" },
+};
 const THRESHOLDS = {
   type: "object",
-  description: "optional gate overrides (spec defaults used otherwise): min_rate/min_abs (baseline-must-reproduce), min_n (effective-N), regression_pp (per-mode), max_corpus (the synchronous size ceiling, default 40 — a corpus larger than this runs as a background job in the server process instead of inline; raise it to force sync on a bigger corpus, or shrink the corpus), judge_variance_floor, panel_floor_votes/panel_floor_share (a scorable row is corroborated at ≥ panel_floor_votes canonical votes, default 2; more than panel_floor_share of scorable rows under that → INCONCLUSIVE / establish refuses to freeze, default 0.25)",
+  description: "optional gate overrides (spec defaults used otherwise): min_rate/min_abs (baseline-must-reproduce), min_n (effective-N), regression_pp (per-mode), max_corpus (the synchronous size ceiling, default 40 — a corpus larger than this runs as a background job in the server process instead of inline; raise it to force sync on a bigger corpus, or shrink the corpus), judge_variance_floor, panel_floor_votes/panel_floor_share (a scorable row is corroborated at ≥ panel_floor_votes canonical votes, default 2; more than panel_floor_share of scorable rows under that → INCONCLUSIVE / establish refuses to freeze, default 0.25), min_held_out (establish_baseline only: scorable held-out rows both sides need before the held-out slice can block a pass, default 10; frozen with the split and ignored on verify), min_cost_drop (cost objective: the share the declared cost must fall by, default 0.05), cost_hold_pp (cost objective: how far the failure rate may rise and still count as quality held, default 0.05)",
   properties: {
     min_rate: { type: "number" }, min_abs: { type: "number" }, min_n: { type: "number" },
     regression_pp: { type: "number" }, max_corpus: { type: "number" }, judge_variance_floor: { type: "number" },
     panel_floor_votes: { type: "number" }, panel_floor_share: { type: "number" },
+    min_held_out: { type: "number" }, min_cost_drop: { type: "number" }, cost_hold_pp: { type: "number" },
   },
 };
 const ASYNC_PROP = {
@@ -562,7 +572,7 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
   {
     name: "establish_baseline",
     description:
-      "Verdict engine. Establish a FROZEN baseline (measuring stick) for a 'did this change help?' experiment: grade the captured baseline outputs against your rubric via cross-vendor judge consensus, CONFIRM the corpus actually reproduces the failure (else REFUSE with reproduced=false — a baseline that can't exhibit the bug measures nothing; a refusal also carries refused_because: 'not_reproduced' for that case, or 'panel_degraded' when too few judge families answered and nothing was measured), freeze the rubric (rubric_hash), and return a baseline_id to pass to `verify`. Binary per-output grade (does this output exhibit the failure?). Ship the corpus outputs INLINE — the engine grades them, it never runs your code. A corpus above the sync ceiling (thresholds.max_corpus, default 40) runs as a background job in this server process instead of inline (see `async`) — poll job_status for { job_id }. A baseline is ONE frozen artifact with one seal: it cannot be split into half-baselines and summed the way candidate grades can, so ship the whole corpus in one call. rubric_hash covers the RUBRIC TEXT ONLY (whitespace-normalized) — no other input (goal_brief, corpus, thresholds) contributes to it; if the hash moved, the rubric text changed.",
+      "Verdict engine. Establish a FROZEN baseline (measuring stick) for a 'did this change help?' experiment: grade the captured baseline outputs against your rubric via cross-vendor judge consensus, CONFIRM the corpus actually reproduces the failure (else REFUSE with reproduced=false — a baseline that can't exhibit the bug measures nothing; a refusal also carries refused_because: 'not_reproduced' for that case, or 'panel_degraded' when too few judge families answered and nothing was measured), freeze the rubric (rubric_hash), and return a baseline_id to pass to `verify`. Binary per-output grade (does this output exhibit the failure?). Ship the corpus outputs INLINE — the engine grades them, it never runs your code. A corpus above the sync ceiling (thresholds.max_corpus, default 40) runs as a background job in this server process instead of inline (see `async`) — poll job_status for { job_id }. A baseline is ONE frozen artifact with one seal: it cannot be split into half-baselines and summed the way candidate grades can, so ship the whole corpus in one call. rubric_hash covers the RUBRIC TEXT ONLY (whitespace-normalized) — no other input (goal_brief, corpus, thresholds) contributes to it; if the hash moved, the rubric text changed. OPTIONAL SAFEGUARDS, each frozen with the baseline and applied on every later verify (they need db/003; asked for on a database without it, the call is refused before grading): `held_out_share` (the engine holds back a slice of cases you do not read, reported separately), `corpus_selection` (cases picked for failing need fresh re-captures), `fingerprint` (the capture rig that must not change), `hard_checks` (deterministic checks that decide a row before any judge), `objective: 'cost'` (the verdict is about a cost saving with quality held; the reproduce-the-failure requirement is replaced by 'gradeable', and a corpus with no scorable row is refused with refused_because 'not_scorable').",
     inputSchema: {
       type: "object",
       properties: {
@@ -595,6 +605,48 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
           description:
             "optional, default false: persist the PER-ROW grades with the frozen baseline ({id, mode, verdict, inconclusive, agreement, byJudge, panelFailed}) so per-stratum and per-arm rates can be recovered later from the baseline detail read WITHOUT paying to re-grade the corpus. Off by default because retention adds tens of KB of jsonb per baseline. Ignored when the corpus does not reproduce (a refused baseline stores no row at all).",
         },
+        objective: {
+          type: "string",
+          enum: ["quality", "cost"],
+          description:
+            "what a later verify has to show. 'quality' (default): the failure rate fell. 'cost': the declared cost per row fell while the failure rate held — for a system that already works and should get cheaper or faster. With 'cost', every row carries `cost`, and the corpus does NOT have to reproduce a failure (it only has to be gradeable, so the saving has a quality level to hold). Frozen with the baseline.",
+        },
+        fingerprint: FINGERPRINT_PROP,
+        corpus_selection: {
+          type: "string",
+          enum: ["failure_selected", "representative"],
+          description:
+            "how the cases were chosen. 'failure_selected' = picked because they went wrong (from bug reports, failed runs, a filtered log). Such cases fail LESS often when the same unchanged system runs them again, so the outputs that got them picked overstate the failure rate and the next change gets the credit. With 'failure_selected' the engine therefore requires baseline_outputs to carry at least two labelled re-captures of the unchanged system (row.capture), and refuses before grading otherwise. 'representative' = sampled without looking at results. Whenever the baseline ships ≥2 captures, its own run-to-run band is frozen with it and every later improvement has to clear it.",
+        },
+        held_out_share: {
+          type: "number",
+          description:
+            "optional, 0.05 to 0.5: hold back this share of the cases. The ENGINE draws the slice (per mode, never by grade, from a seed it generates and stores) and returns held_out.held_out_ids — the cases whose outputs and grades you do not read while working out a change. You still capture and ship ALL of them on every verify, in every labelled capture; a candidate missing any is refused before grading. Every row needs an `id`, reused on every later capture. verify then reports the held-out rate separately, and a change whose improvement does not show on the held-out cases comes back `inconclusive` with failure_origin 'held-out-flat' (once both sides have ≥10 scorable held-out rows; below that it is reported only). With retain_rows, held-out rows are left out of the retained grades.",
+        },
+        hard_checks: {
+          type: "object",
+          description:
+            "optional deterministic checks that decide a row BEFORE the judge panel, frozen with the baseline and applied identically on every verify. A row that fails any check is a failure with no judge call. decides 'fail_only' (default): rows that satisfy every check go on to the judges. decides 'both': rows that satisfy every check PASS with no judge call — use only when the checks are the whole criterion (an exact label, a schema). The engine never runs your code: a check reads the row's `output`, its `record` (put a test run's result there), or its `expected` value.",
+          properties: {
+            decides: { type: "string", enum: ["fail_only", "both"] },
+            checks: {
+              type: "array",
+              description: "1 to 8 checks; a row must satisfy all of them",
+              items: {
+                type: "object",
+                properties: {
+                  kind: { type: "string", enum: ["json_valid", "contains", "not_contains", "matches", "not_matches", "equals_expected"], description: "json_valid: the text parses as JSON. contains / not_contains: `value` is / is not a substring. matches / not_matches: the regular expression `value` matches / does not match. equals_expected: the text (or its JSON `field`) equals the row's `expected` after trimming and collapsing whitespace." },
+                  target: { type: "string", enum: ["output", "record"], description: "which row field the check reads (default output)" },
+                  value: { type: "string", description: "the substring (≤2000 chars) or regular expression (≤500 chars)" },
+                  field: { type: "string", description: "equals_expected only: dotted path into the text parsed as JSON, e.g. 'result.label'" },
+                  case_insensitive: { type: "boolean" },
+                },
+                required: ["kind"],
+              },
+            },
+          },
+          required: ["checks"],
+        },
         async: ASYNC_PROP,
       },
       required: ["rubric", "baseline_outputs", "player_model"],
@@ -603,7 +655,7 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
   {
     name: "verify",
     description:
-      "Verdict engine. Verify a candidate against a frozen baseline (from establish_baseline): grade the candidate's outputs under the SAME frozen rubric via cross-vendor consensus and return the verdict you are ENTITLED to believe — not just `passed`, but `floor_intact`, `per_mode_regression`, `failure_origin`, `votes` (panel coverage), and `inconclusive`. A metric_delta INSIDE the significance floor returns `inconclusive`, NOT `passed` (it never claims a win it can't distinguish from noise); an aggregate gain that hides a per-mode collapse does not ship. KNOW WHAT noise_floor COVERS: it is 1 − inter-judge agreement on the rows you shipped — it measures JUDGE disagreement only and cannot see how much a re-CAPTURE of the same configuration moves the rate (field-measured at roughly 3× the judge floor). To measure that, ship candidate_outputs as labelled replicates (row.capture) — the verdict then reports capture_variance and gates on significance_floor = max(noise_floor, band). Ship candidate outputs INLINE. A corpus above the sync ceiling (thresholds.max_corpus, default 40) runs as a background job in this server process instead of inline (see `async`) — poll job_status for { job_id }.",
+      "Verdict engine. Verify a candidate against a frozen baseline (from establish_baseline): grade the candidate's outputs under the SAME frozen rubric via cross-vendor consensus and return the verdict you are ENTITLED to believe — not just `passed`, but `floor_intact`, `per_mode_regression`, `failure_origin`, `votes` (panel coverage), and `inconclusive`. A metric_delta INSIDE the significance floor returns `inconclusive`, NOT `passed` (it never claims a win it can't distinguish from noise); an aggregate gain that hides a per-mode collapse does not ship. KNOW WHAT noise_floor COVERS: it is 1 − inter-judge agreement on the rows you shipped — it measures JUDGE disagreement only and cannot see how much a re-CAPTURE of the same configuration moves the rate (field-measured at roughly 3× the judge floor). To measure that, ship candidate_outputs as labelled replicates (row.capture) — the verdict then reports capture_variance and gates on significance_floor = max(noise_floor, band). Ship candidate outputs INLINE. A corpus above the sync ceiling (thresholds.max_corpus, default 40) runs as a background job in this server process instead of inline (see `async`) — poll job_status for { job_id }. WHAT THE BASELINE FROZE IS APPLIED HERE: `held_out` reports both slices when the baseline holds cases back (ship the WHOLE corpus, ids unchanged; a pass that does not show on the held-out cases becomes `inconclusive`, failure_origin 'held-out-flat'; per_mode.candidate then covers the non-held-out cases only); `capture_drift` compares your `fingerprint` to the frozen one (a changed or undeclared name turns a pass into `inconclusive`, failure_origin 'capture-drift' — on a baseline that froze a fingerprint, always pass it); `baseline_capture_band` is how much the unchanged system moved between its own baseline captures, and is part of significance_floor; `check_decided_rows` counts rows the frozen deterministic checks decided without a judge; `cost` reports the declared-cost change, and on a baseline with objective 'cost' `passed` means the cost fell with quality held.",
     inputSchema: {
       type: "object",
       properties: {
@@ -614,6 +666,7 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
         player_model: PLAYER_MODEL_PROP,
         player_family: PLAYER_FAMILY_PROP,
         thresholds: THRESHOLDS,
+        fingerprint: FINGERPRINT_PROP,
         async: ASYNC_PROP,
         ledger: LEDGER_PROP,
         capture: CAPTURE_PROP,
@@ -658,6 +711,7 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
         budget: { type: "number", description: "max turns before the loop stops as budget-exhausted (default 20)" },
         stall_threshold: { type: "number", description: "consecutive no-progress turns before the loop stops as critical-stall (default 3)" },
         target_rate: { type: "number", description: "a sub-objective (baseline mode) is 'met' when its candidate failure rate ≤ this; convergence needs every sub-objective met (default 0 = bug eliminated)" },
+        target_cost_drop: { type: "number", description: "only for a baseline established with objective 'cost': keep iterating until the declared cost is down by at least this share (0..1) with quality held. Default 0 = the first confirmed saving converges. The per-mode target_rate is not the goal on a cost run." },
         player_model: PLAYER_MODEL_PROP,
         player_family: PLAYER_FAMILY_PROP,
         thresholds: { ...THRESHOLDS, description: "the grading gates for this run, LOCKED at turn 1 (the loop's freeze) and applied identically to every turn. This is the ONLY door: `goal_titrate_step` does not accept thresholds, because a per-turn override would let the party being graded lower its own gate on the very turn being graded — and a verdict does not record the thresholds it was graded at, so the weakened turn would be indistinguishable from a default one. Omit for the engine defaults." },
@@ -750,6 +804,35 @@ export const TRUSTED_LOCAL_MCP_TOOLS = [
         validate_model: { type: "string", description: "optional OpenRouter model override for the single validation call. Omit to resolve via TITRATION_HELPER_MODEL (a judges-roster.json id), else the first available verified door (subscription CLIs first)." },
       },
       required: ["design_or_manifest", "codebase_facts"],
+    },
+  },
+  {
+    name: "corpus_audit",
+    description:
+      "Read the CASES of a corpus before you spend on grading with them. Every other check looks at the corpus as a whole; this one reads each case against the goal and rubric and flags the ones whose pass or fail would not mean what you think: `ambiguous` (the input reads two ways the rubric grades differently), `expected_suspect` (the stated expected answer looks wrong or is not the only right one), `cannot_fail` (the failure cannot occur on this input, so the case passes whatever the system does), `answer_in_input`, `rubric_too_strict` (a correct response would be failed), `rubric_too_lenient` (a wrong response would be passed), `shortcut` (a refusal, a fixed phrase or an echo would pass). Each flag carries the reason, grounded in the case's own words, and each case an overall ok / review / broken. Also returns exact corpus statistics that need no model: repeated ids, exact and near-duplicate inputs, blank inputs, thin modes, length outliers. A SINGLE helper model reads the cases in small batches (up to 60 cases per call) — ADVISORY, not a verdict: a flag is a reason to look at a case, re-running can flag different cases, and nothing here changes a grade or blocks a baseline. Run it BEFORE establish_baseline, fix or drop cases then, and never drop a case because of how it scored. Stateless: no project, nothing stored.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        goal: { type: "string", description: "the failure the corpus is meant to measure (the same goal you will give establish_baseline)" },
+        rubric: { type: "string", description: "the pass/fail criterion the cases will be graded under" },
+        cases: {
+          type: "array",
+          description: "the corpus cases to read",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", description: "case id (echoed back on every flag)" },
+              mode: { type: "string", description: "optional bucket" },
+              input: { type: "string", description: "the probe/input of the case" },
+              expected: { type: "string", description: "optional expected answer, when the case states one" },
+              output: { type: "string", description: "optional sample output already captured for this case; used as evidence about the case, never graded" },
+            },
+            required: ["input"],
+          },
+        },
+        audit_model: { type: "string", description: "optional OpenRouter model override for the reading calls. Omit to resolve via TITRATION_HELPER_MODEL, else the first available verified door (subscription CLIs first)." },
+      },
+      required: ["goal", "rubric", "cases"],
     },
   },
   {
@@ -864,6 +947,7 @@ export const TRUSTED_LOCAL_TOOL_NAMES = [
   "goal_titrate_step",
   "harness_design",
   "harness_validate",
+  "corpus_audit",
   "propose_cards",
   "edge_propose",
   "referee_panel_mint",
@@ -888,8 +972,8 @@ type _TrustedLocalRegistryMatchesNames = AssertTrue<EqualUnions<
 // v1 extraction ritual: run-completion tools whose result carries the advisory extraction nudge.
 const NUDGE_TOOLS = new Set(["run_capture", "verify", "goal_titrate_step"]);
 
-// Exactly the stateful routes; the three advisory tools and harness_validate
-// are classified separately. The registry test pins all 19.
+// Exactly the stateful routes; the three advisory tools and the two stateless ones
+// (harness_validate, corpus_audit) are classified separately. The registry test pins all 20.
 const MANDATORY_PROJECT_TOOLS = new Set([
   "card_search", "card_get", "card_create", "card_relate", "run_capture", "card_distill",
   "establish_baseline", "verify", "job_status", "goal_titrate", "goal_titrate_step",
@@ -1089,11 +1173,18 @@ protocol.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
       if (a.retain_rows !== undefined && typeof a.retain_rows !== "boolean") {
         throw new Error("retain_rows must be a boolean");
       }
+      // Carried only when given, so a call that uses none of them replays exactly as before.
+      // They are validated inside establishBaseline, before any judge is called.
+      const instrumentArgs = Object.fromEntries(
+        (["objective", "fingerprint", "corpus_selection", "held_out_share", "hard_checks"] as const)
+          .filter((key) => a[key] !== undefined && a[key] !== null)
+          .map((key) => [key, a[key]]),
+      );
       const player = requirePlayerModel("establish_baseline", a);
       const panelReceiptId = typeof a.panel_receipt_id === "string" && a.panel_receipt_id.trim()
         ? { panel_receipt_id: a.panel_receipt_id.trim() }
         : {};
-      const replayInput = { goal: a.goal, goal_brief: a.goal_brief, rubric: a.rubric, baseline_outputs: a.baseline_outputs, system_ref: a.system_ref, corpus_ref: a.corpus_ref, judges: a.judges, ...player, ...panelReceiptId, ...standingArgs, thresholds: a.thresholds, ...(a.retain_rows === true ? { retain_rows: true } : {}) };
+      const replayInput = { goal: a.goal, goal_brief: a.goal_brief, rubric: a.rubric, baseline_outputs: a.baseline_outputs, system_ref: a.system_ref, corpus_ref: a.corpus_ref, judges: a.judges, ...player, ...panelReceiptId, ...standingArgs, thresholds: a.thresholds, ...(a.retain_rows === true ? { retain_rows: true } : {}), ...instrumentArgs };
       const callArgs = { tenant: project, ...replayInput };
       const corpusLen = Array.isArray(a.baseline_outputs) ? a.baseline_outputs.length : 0;
       if (runSync(a.async, corpusLen, a.thresholds?.max_corpus)) result = await withGradingKeepalive(keepalive, () => establishBaseline(callArgs, keepalive ? { beforeProviderCall: keepalive } : {}));
@@ -1111,7 +1202,7 @@ protocol.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
     else if (req.params.name === "verify") {
       const project = resolveProject(a.project);
       const player = requirePlayerModel("verify", a);
-      const replayInput = { baseline_id: a.baseline_id, candidate_outputs: a.candidate_outputs, judges: a.judges, ...player, thresholds: a.thresholds };
+      const replayInput = { baseline_id: a.baseline_id, candidate_outputs: a.candidate_outputs, judges: a.judges, ...player, thresholds: a.thresholds, ...(a.fingerprint !== undefined && a.fingerprint !== null ? { fingerprint: a.fingerprint } : {}) };
       const callArgs = { tenant: project, ...replayInput };
       const corpusLen = Array.isArray(a.candidate_outputs) ? a.candidate_outputs.length : 0;
       // Flywheel: load the frozen baseline ONCE (fail-open) — its goal drives the
@@ -1157,7 +1248,7 @@ protocol.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
     }
     else if (req.params.name === "job_status") result = await getJob(resolveProject(a.project), a.job_id);
     else if (req.params.name === "goal_titrate")
-      result = await startGoalTitrate({ tenant: resolveProject(a.project), goal: a.goal, baseline_id: a.baseline_id, candidate: a.candidate, ...requirePlayerModel("goal_titrate", a), budget: a.budget, stall_threshold: a.stall_threshold, target_rate: a.target_rate, thresholds: a.thresholds, ledger: a.ledger, capture: a.capture });
+      result = await startGoalTitrate({ tenant: resolveProject(a.project), goal: a.goal, baseline_id: a.baseline_id, candidate: a.candidate, ...requirePlayerModel("goal_titrate", a), budget: a.budget, stall_threshold: a.stall_threshold, target_rate: a.target_rate, target_cost_drop: a.target_cost_drop, thresholds: a.thresholds, ledger: a.ledger, capture: a.capture });
     else if (req.params.name === "goal_titrate_step") {
       const project = resolveProject(a.project);
       const player = requirePlayerModel("goal_titrate_step", a);
@@ -1197,6 +1288,7 @@ protocol.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
           throw new McpProductError("bad_request", `goal_titrate_step.fingerprint has ${entries.length} entries; maximum is 32`);
         }
         for (const [key, value] of entries) {
+          if (!key.trim()) throw new McpProductError("bad_request", "goal_titrate_step.fingerprint has a blank name");
           if (key.length > 64) throw new McpProductError("bad_request", `goal_titrate_step.fingerprint key '${key.slice(0, 64)}…' exceeds 64 characters`);
           if (typeof value !== "string" || value.length > 256) {
             throw new McpProductError("bad_request", `goal_titrate_step.fingerprint['${key}'] must be a string of at most 256 characters`);
@@ -1261,6 +1353,11 @@ protocol.setRequestHandler(CallToolRequestSchema, async (req, extra) => {
       // report). ADVISORY-NOT-BLOCKING — the report never hard-stops; the local
       // agent owns the block. No `project`/tenant input (unchanged).
       result = await harnessValidate({ design_or_manifest: a.design_or_manifest, codebase_facts: a.codebase_facts, mode: a.mode, validate_model: a.validate_model });
+    else if (req.params.name === "corpus_audit")
+      // A single helper model reads the corpus cases in small batches; exact corpus
+      // statistics and the report assembly are pure (corpus-audit-core). Advisory and
+      // stateless — no `project`, nothing read from or written to the database.
+      result = await corpusAudit({ goal: a.goal, rubric: a.rubric, cases: a.cases, audit_model: a.audit_model });
     else if (req.params.name === "propose_cards")
       // Extraction ritual v2: a single advisory model call DRAFTS candidate non-verdict cards
       // (creates nothing). The pure allowed-type + per-type-stakes invariants live in propose-core.

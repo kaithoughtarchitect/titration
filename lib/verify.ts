@@ -65,7 +65,52 @@ function assertConsistentCaptureLabeling(rows: OutputRow[], label: string): void
     );
   }
 }
-import { insertBaseline, loadBaseline, hasPerRowColumn, type ModeRate } from "./baseline";
+// A partially priced corpus has the same defect as a partially capture-labeled one: the
+// mean cost would cover a different population than the rate. Refused before any judge
+// spend, naming the rows. `required` is the cost objective, where no price at all is a refusal.
+function assertConsistentCostLabeling(rows: OutputRow[], label: string, required: boolean): void {
+  const check = checkCostLabeling(rows);
+  if (check.invalid_indices.length > 0) {
+    throw new Error(
+      `${label} has rows whose cost is not a finite, non-negative number (index [${check.invalid_indices.join(", ")}]). ` +
+      `Refused before grading, so no judge spend was used.`,
+    );
+  }
+  if (check.partial) {
+    throw new Error(
+      `${label} is PARTIALLY priced (${check.priced} rows carry cost, ${check.unpriced} do not; unpriced at index [${check.unpriced_indices.join(", ")}]). ` +
+      `Price EVERY row or none. Refused before grading, so no judge spend was used.`,
+    );
+  }
+  if (required && check.priced === 0) {
+    throw new Error(
+      `${label} carries no row.cost, and this baseline's objective is cost. Declare what each row cost to produce, ` +
+      `in one unit kept the same throughout. Refused before grading, so no judge spend was used.`,
+    );
+  }
+}
+
+// A deterministic check that reads a field a row does not carry cannot decide that row.
+function assertRowsFitChecks(checks: HardCheckSet | undefined, rows: OutputRow[], label: string): void {
+  const unfit = rowsUnfitForChecks(checks, rows);
+  if (unfit) {
+    throw new Error(
+      `${label} has rows without \`${unfit.field}\` (index [${unfit.indices.join(", ")}]), which the baseline's hard_checks read. ` +
+      `A missing ${unfit.field} is a hole in the corpus, not a failed output. Refused before grading, so no judge spend was used.`,
+    );
+  }
+}
+import { insertBaseline, loadBaseline, hasPerRowColumn, hasInstrumentColumn, type ModeRate } from "./baseline";
+import { buildInstrument, type BaselineInstrument } from "./baseline-instrument-core";
+import { compareFingerprints, normalizeFingerprint, type FingerprintDrift } from "./capture-fingerprint-core";
+import { distinctCaptureLabels, parseCorpusSelection, selectionRefusal, selectionWarning, type CorpusSelection } from "./corpus-selection-core";
+import { checkCostLabeling, compareCost, computeCostStats, parseObjective, COST_DEFAULTS, type CostComparison, type CostStats } from "./cost-objective-core";
+import { applyFrozenExpected, decideByChecks, freezeExpected, parseHardChecks, rowsUnfitForChecks, usesExpected, type HardCheckSet } from "./hard-check-core";
+import { randomUUID } from "node:crypto";
+import {
+  drawHeldOut, parseHeldOutShare, readHeldOut, rowsWithoutId, splitBalance, splitRates,
+  HELD_OUT_MIN_GATE_N, type HeldOutDraw, type HeldOutReading, type SplitRates, type StoredSplit,
+} from "./held-out-core";
 import { formatBaselineGoalBrief, type BaselineGoalBrief } from "./experiment-brief-core";
 import { resolveRetainedRows } from "./baseline-retention-core";
 import { assertWritable } from "./store";
@@ -84,6 +129,9 @@ export interface Thresholds {
   rate_dissent_margin?: number; // B3b: direction-split margin around the baseline rate (default 0.05)
   panel_floor_votes?: number; // A8: a scorable row is corroborated when ≥ this many canonical votes decided it (default 2)
   panel_floor_share?: number; // A8: more than this share of scorable rows under-corroborated → the verdict is INCONCLUSIVE / establish REFUSES to freeze (default 0.25)
+  min_held_out?: number; // held-out split, ESTABLISH ONLY: both sides need this many scorable held-out rows before the slice gates a pass (default 10). Frozen with the split; a value passed to verify is ignored
+  min_cost_drop?: number; // cost objective: the declared cost must fall by more than this share to count as a saving (default 0.05)
+  cost_hold_pp?: number; // cost objective: the failure rate may rise by at most this and still count as quality held (default 0.05)
 }
 const DEF: Required<Thresholds> = {
   min_rate: 0.1,
@@ -97,6 +145,9 @@ const DEF: Required<Thresholds> = {
   rate_dissent_margin: 0.05,
   panel_floor_votes: 2,
   panel_floor_share: 0.25,
+  min_held_out: HELD_OUT_MIN_GATE_N,
+  min_cost_drop: COST_DEFAULTS.min_cost_drop,
+  cost_hold_pp: COST_DEFAULTS.cost_hold_pp,
 };
 const CONCURRENCY = Number(process.env.TITRATION_GRADE_CONCURRENCY) || 4;
 
@@ -189,6 +240,8 @@ export interface OutputRow {
   input?: string; // optional probe/input that produced the output (grounding; not graded; rendered as INPUT context)
   record?: string; // optional harness-supplied evidence of what actually ran (ledger/tool record); RENDERED to judges as the authoritative RECORD block so provenance rubrics are decidable
   capture?: string; // optional replicate-capture label (B1.3): rows captured in the same run of ONE configuration share a label; ≥2 labels → the verdict reports capture_variance and the improvement claim must clear the wider band. Measurement metadata — NOT rendered to judges
+  expected?: string; // optional expected value for a deterministic check (hard_checks kind equals_expected). Read by the check only — NOT rendered to judges
+  cost?: number; // optional declared cost of producing this row, in one unit kept the same throughout (currency, tokens, seconds). Price EVERY row or none. Measurement metadata — NOT rendered to judges
   output: string; // the captured output to grade
 }
 
@@ -246,6 +299,7 @@ export interface RowGrade {
   agreement: number;
   byJudge: Record<string, string>;
   panelFailed: { id: string; error: string }[];
+  decided_by?: "check"; // set when a frozen deterministic check decided the row and no judge was called
 }
 
 export interface CorpusGrade {
@@ -259,6 +313,7 @@ export interface CorpusGrade {
    */
   rows: RowGrade[];
   rate: number; // consensus failure (bug-present) rate over scorable rows
+  check_decided: number; // rows a frozen deterministic check decided (no judge called); 0 without hard_checks
   fails: number; // absolute consensus failures
   median_rate: number; // median of per-judge failure rates (§9.1 robustness cross-check)
   rate_spread: number; // spread of per-judge rates (judge disagreement signal)
@@ -284,8 +339,25 @@ async function gradeCorpus(
   beforeProviderCall?: BeforeProviderCall,
   runPanelPort: VerifyRunPanelPort = runPanel,
   panelFloorVotes: number = DEF.panel_floor_votes,
+  checks?: HardCheckSet,
 ): Promise<CorpusGrade> {
   const rows: RowGrade[] = await mapLimit(outputs, CONCURRENCY, async (row, idx) => {
+    // A frozen deterministic check decides the row before any judge is asked. There is
+    // no opinion in it, so there is nothing for a second vendor to corroborate.
+    const decided = decideByChecks(checks, row);
+    if (decided) {
+      return {
+        id: row.id ?? `row-${idx + 1}`,
+        mode: row.mode ?? "all",
+        ...(row.capture ? { capture: row.capture } : {}),
+        verdict: decided,
+        inconclusive: false,
+        agreement: 1,
+        byJudge: {},
+        panelFailed: [],
+        decided_by: "check" as const,
+      };
+    }
     const { ok, failed } = await runPanelPort(
       GRADE_SYSTEM,
       buildGradePrompt(goal, rubric, row),
@@ -349,12 +421,15 @@ async function gradeCorpus(
   // A8: vote-level accounting. Per-row agreement is computed over RETURNED votes, so a
   // panel outage RAISES mean agreement (losing dissenters can only raise unanimity) —
   // only this object lets a caller tell a one-vendor grade from a clean three-vendor one.
-  const votes = computeVoteCoverage(rows, panel.map((j) => j.id), panelFloorVotes);
+  // Rows a check decided were never sent to a judge, so they are not missing votes.
+  const judged = rows.filter((r) => r.decided_by !== "check");
+  const votes = computeVoteCoverage(judged, panel.map((j) => j.id), panelFloorVotes);
   // B1.3: between-capture spread when the corpus shipped as labelled replicates.
   const capture_variance = computeCaptureVariance(rows);
 
   return {
     rate: round(rate),
+    check_decided: rows.length - judged.length,
     fails,
     median_rate: round(rt.median),
     rate_spread: round(rt.spread),
@@ -501,6 +576,38 @@ export interface EstablishArgs {
    */
   retain_rows?: boolean;
   /**
+   * What a later verify has to show. "quality" (default): the failure rate fell. "cost": the
+   * declared cost per row fell while the failure rate held — every row then carries `cost`, and
+   * the corpus does not have to reproduce a failure (a system that already works is the usual
+   * starting point for a cost goal). Frozen with the baseline.
+   */
+  objective?: "quality" | "cost";
+  /**
+   * The capture rig, as the Player declares it: an open {name: value} map of what must be
+   * IDENTICAL on every later capture (capture-script hash, corpus hash, lockfile hash, the model
+   * the system calls). Frozen with the baseline; verify refuses to pass a candidate that declares
+   * a different value for a frozen name. The change under test does not belong here.
+   */
+  fingerprint?: Record<string, string>;
+  /**
+   * How the corpus was chosen. "failure_selected" (cases picked because they failed) requires
+   * baseline_outputs to ship at least two labelled re-captures of the unchanged system, because
+   * the outputs that got the cases picked overstate how often they fail.
+   */
+  corpus_selection?: CorpusSelection;
+  /**
+   * Hold back this share of the cases (0.05 to 0.5). The ENGINE draws the slice — deterministic,
+   * stratified by mode, never by grade — and returns its ids, so the Player knows which cases not
+   * to read while working out a change. Every row then needs an `id`. verify reports the held-out
+   * rate on its own and does not pass a change that leaves it flat.
+   */
+  held_out_share?: number;
+  /**
+   * Deterministic checks that decide a row ahead of the judge panel (see hard-check-core.ts).
+   * Frozen with the baseline and applied identically to every later candidate.
+   */
+  hard_checks?: unknown;
+  /**
    * A CONFIRMED referee-panel picker ticket id (referee_panel_mint -> the local
    * picker -> referee_panel_status 'confirmed'), never the browser token/secret.
    * When set, this call CLAIMS the ticket one-use (claimForEstablish — a second
@@ -534,7 +641,9 @@ export interface EstablishResult {
   // Present only on a refusal, naming which gate refused. `reproduced` is false on
   // BOTH refusals, so on its own it cannot tell "the corpus does not show the bug"
   // from "the judges failed and nothing was measured" (J9 usage test, E2b).
-  refused_because?: "panel_degraded" | "not_reproduced";
+  // "not_scorable" is the cost objective's refusal: no row could be graded, so there is no
+  // quality level for a later saving to hold.
+  refused_because?: "panel_degraded" | "not_reproduced" | "not_scorable";
   rubric_hash: string;
   // Absent on the panel-degraded refusal (< 2 distinct RESPONDING
   // vendor families, or the pre-existing vote-floor trip) — that branch was never
@@ -551,6 +660,13 @@ export interface EstablishResult {
   median_rate?: number;
   rate_spread?: number;
   per_mode?: Record<string, ModeRate>;
+  objective?: "quality" | "cost"; // what a later verify has to show (absent on the panel-degraded refusal)
+  // The held-out draw: which case ids to leave unread, and each side's baseline rate. `gated`
+  // is false when the slice is too small to block a pass (it is still reported on every verify).
+  held_out?: StoredSplit & { gated: boolean };
+  baseline_cost?: CostStats | null; // declared cost per row, when rows carried `cost`
+  check_decided_rows?: number; // rows the frozen deterministic checks decided without a judge
+  fingerprint_frozen?: string[]; // the names in the capture fingerprint frozen with this baseline
   reason: string;
   panel: CorpusGrade["panel"];
 }
@@ -627,6 +743,9 @@ export interface EstablishDependencies {
   readonly runPanel: VerifyRunPanelPort;
   readonly insertBaseline: typeof insertBaseline;
   readonly hasPerRowColumn: typeof hasPerRowColumn;
+  readonly hasInstrumentColumn: typeof hasInstrumentColumn;
+  /** The seed of a held-out draw. Random in production; a test may fix it. Never an argument of the caller's. */
+  readonly splitSeed?: () => string;
   readonly maybeDraftRefusalCandidate: typeof maybeDraftRefusalCandidate;
   readonly loadConfirmedReceipt: LoadConfirmedReceiptPort;
   readonly stampUsedForBaseline: StampUsedForBaselinePort;
@@ -660,6 +779,8 @@ const defaultEstablishDependencies: EstablishDependencies = {
   runPanel,
   insertBaseline,
   hasPerRowColumn,
+  hasInstrumentColumn,
+  splitSeed: () => randomUUID(),
   maybeDraftRefusalCandidate,
   loadConfirmedReceipt: defaultLoadConfirmedReceipt,
   stampUsedForBaseline,
@@ -742,6 +863,24 @@ function frozenSelectedPanel(lock: SelectedPanelLock, invocation: JudgePanelTrac
   };
 }
 
+function describeSplit(split: StoredSplit | undefined, gated: boolean): string {
+  if (!split) return "";
+  const minGateN = split.min_gate_n;
+  const balance = splitBalance(split.rates);
+  return (
+    ` Held-out split: ${split.held_out_ids.length} of ${split.cases} cases are held back (held_out.held_out_ids) — do not read ` +
+    `their outputs or grades while working out a change. Baseline rate ${pct(split.rates.train.rate)} on the rest ` +
+    `(n=${split.rates.train.n}), ${pct(split.rates.held_out.rate)} held out (n=${split.rates.held_out.n}).` +
+    (balance.uneven
+      ? ` ⚠ The two sides differ by ${pp(Math.abs(balance.gap))} before any change, more than chance explains (±${pp(balance.tolerance)}): ` +
+        `the draw landed unevenly, and every held-out reading carries that offset.`
+      : "") +
+    (gated
+      ? ""
+      : ` ⚠ Only ${split.rates.held_out.n} scorable held-out rows (< ${minGateN}): the slice is reported on every verify but is too small to block a pass.`)
+  );
+}
+
 export async function establishBaseline(
   args: EstablishArgs,
   opts: EstablishExecutionOptions = {},
@@ -758,9 +897,80 @@ export async function establishBaseline(
 // so an ordinary bad-input refusal (missing rubric, empty corpus) cannot burn a
 // confirmed panel. establishWithDependencies calls this same function — one
 // source of truth for what refuses before judge spend.
+// The optional parts of the instrument, parsed and checked from the establish arguments.
+export interface EstablishExtras {
+  objective: "quality" | "cost";
+  fingerprint?: Record<string, string>;
+  selection?: CorpusSelection;
+  checks?: HardCheckSet;
+  expected?: Record<string, string>; // case id → expected value, frozen when a check reads `expected`
+  draw: HeldOutDraw | null;
+  /** The caller asked for something only the db/003 column can hold. */
+  explicit: boolean;
+}
+
+function resolveEstablishExtras(
+  args: Pick<EstablishArgs, "objective" | "fingerprint" | "corpus_selection" | "held_out_share" | "hard_checks">,
+  outputs: OutputRow[],
+  splitSeed: string,
+): EstablishExtras {
+  const objective = parseObjective(args.objective);
+  assertConsistentCostLabeling(outputs, "baseline_outputs", objective === "cost");
+  if (objective === "cost" && (computeCostStats(outputs)?.mean ?? 0) <= 0) {
+    throw new Error(
+      "objective is cost but every row's cost is 0: there is nothing to save, so no later verify could pass. " +
+      "Refused before grading, so no judge spend was used.",
+    );
+  }
+  const fingerprint = normalizeFingerprint(args.fingerprint, "fingerprint");
+  const selection = parseCorpusSelection(args.corpus_selection);
+  const refusal = selectionRefusal(selection, distinctCaptureLabels(outputs));
+  if (refusal) throw new Error(refusal);
+  const checks = parseHardChecks(args.hard_checks);
+  assertRowsFitChecks(checks, outputs, "baseline_outputs");
+  // The expected answers are taken here, once. A later capture is checked against these,
+  // never against values it brings itself.
+  const expected = usesExpected(checks) ? freezeExpected(outputs) : undefined;
+  const share = parseHeldOutShare(args.held_out_share);
+  let draw: HeldOutDraw | null = null;
+  if (share !== undefined) {
+    const missing = rowsWithoutId(outputs);
+    if (missing.length > 0) {
+      throw new Error(
+        `held_out_share needs an \`id\` on every row (missing at index [${missing.join(", ")}]): the split is keyed on the case id, ` +
+        `and a later candidate is matched to it by the same id. Refused before grading, so no judge spend was used.`,
+      );
+    }
+    // The seed comes from the engine's I/O layer, not from anything the caller wrote: a seed
+    // the Player could compute would let it try rubric wordings or id names offline until the
+    // slice suited it. It is stored with the split, so the draw stays reproducible afterwards.
+    draw = drawHeldOut(outputs.map((r) => ({ id: r.id!.trim(), mode: r.mode ?? "all" })), share, splitSeed);
+    if (draw.held_out_ids.length === 0) {
+      throw new Error(
+        `held_out_share ${share} holds back no case from this corpus (${draw.cases} distinct ids): each mode needs at least two ` +
+        `cases before one can be held back. Add cases or raise the share. Refused before grading, so no judge spend was used.`,
+      );
+    }
+  }
+  return {
+    objective,
+    ...(fingerprint ? { fingerprint } : {}),
+    ...(selection ? { selection } : {}),
+    ...(checks ? { checks } : {}),
+    ...(expected ? { expected } : {}),
+    draw,
+    explicit: objective === "cost" || !!fingerprint || !!selection || !!checks || !!draw,
+  };
+}
+
 export function assertEstablishInputs(
-  args: Pick<EstablishArgs, "tenant" | "goal" | "goal_brief" | "rubric" | "baseline_outputs">,
-): { goal: string; rubric: string; outputs: OutputRow[] } {
+  args: Pick<
+    EstablishArgs,
+    "tenant" | "goal" | "goal_brief" | "rubric" | "baseline_outputs"
+    | "objective" | "fingerprint" | "corpus_selection" | "held_out_share" | "hard_checks"
+  >,
+  splitSeed: string = randomUUID(),
+): { goal: string; rubric: string; outputs: OutputRow[]; extras: EstablishExtras } {
   const goal = formatBaselineGoalBrief(args.goal_brief) ?? String(args.goal ?? "").trim();
   const rubric = String(args.rubric ?? "").trim();
   const outputs = Array.isArray(args.baseline_outputs) ? args.baseline_outputs : [];
@@ -769,7 +979,8 @@ export function assertEstablishInputs(
   if (outputs.length === 0) throw new Error("baseline_outputs[] is required (ship the captured baseline outputs inline)");
   assertConsistentCaptureLabeling(outputs, "baseline_outputs"); // population-mismatch guard, BEFORE spend
   assertWritable(args.tenant); // reject __base__ BEFORE spending judge calls
-  return { goal, rubric, outputs };
+  const extras = resolveEstablishExtras(args, outputs, splitSeed);
+  return { goal, rubric, outputs, extras };
 }
 
 export async function establishWithDependencies(
@@ -777,7 +988,21 @@ export async function establishWithDependencies(
   args: EstablishArgs,
   opts: VerdictExecutionOptions = {},
 ): Promise<EstablishResult> {
-  const { goal, rubric, outputs } = assertEstablishInputs(args);
+  const { goal, rubric, outputs, extras } = assertEstablishInputs(args, (dependencies.splitSeed ?? randomUUID)());
+  const costObjective = extras.objective === "cost";
+  // The instrument column (db/003) is probed BEFORE grading, for the same reason retention is
+  // below. Something the caller asked for explicitly refuses on an unmigrated database; the two
+  // things the engine records on its own (the baseline's capture band, the declared cost) are
+  // simply not stored there, which is exactly how such a baseline behaved before 003.
+  const implicitInstrument = distinctCaptureLabels(outputs) >= 2 || checkCostLabeling(outputs).priced > 0;
+  const instrumentColumn = extras.explicit || implicitInstrument ? await dependencies.hasInstrumentColumn() : false;
+  if (extras.explicit && !instrumentColumn) {
+    throw new Error(
+      "objective / fingerprint / corpus_selection / held_out_share / hard_checks was requested but the baselines.instrument " +
+      "column is absent (db/003 is not applied to this database). Refusing BEFORE grading so no judge spend is wasted — " +
+      "run `npm run migrate`, or re-run without those arguments.",
+    );
+  }
   // Retention is checked BEFORE grading, for the same reason assertWritable is: a refusal that
   // arrives after gradeCorpus has already billed a cross-vendor panel costs real money and, on the
   // durable path, is re-billed on every retry. Against a database that has not applied db/040 the
@@ -862,9 +1087,20 @@ export async function establishWithDependencies(
     opts.beforeProviderCall,
     dependencies.runPanel,
     th.panel_floor_votes,
+    extras.checks,
   );
   const hash = rubricHash(rubric);
-  const reproduced = g.effective_n > 0 && g.rate >= th.min_rate && g.fails >= th.min_abs;
+  // A cost baseline does not have to exhibit a failure — it has to be measurable, so a
+  // later saving has a quality level to hold.
+  const reproduced = costObjective
+    ? g.effective_n > 0
+    : g.effective_n > 0 && g.rate >= th.min_rate && g.fails >= th.min_abs;
+  const baselineCost = computeCostStats(outputs);
+  const heldOutIds = new Set(extras.draw?.held_out_ids ?? []);
+  const split: StoredSplit | undefined = extras.draw
+    ? { ...extras.draw, rates: splitRates(g.rows, extras.draw.held_out_ids), min_gate_n: Math.max(1, Math.floor(th.min_held_out)) }
+    : undefined;
+  const heldOutGated = !!split && split.rates.held_out.n >= split.min_gate_n;
 
   const common = {
     rubric_hash: hash,
@@ -878,6 +1114,11 @@ export async function establishWithDependencies(
     median_rate: g.median_rate,
     rate_spread: g.rate_spread,
     per_mode: g.per_mode,
+    objective: extras.objective,
+    ...(split ? { held_out: { ...split, gated: heldOutGated } } : {}),
+    ...(baselineCost ? { baseline_cost: baselineCost } : {}),
+    ...(extras.checks ? { check_decided_rows: g.check_decided } : {}),
+    ...(extras.fingerprint ? { fingerprint_frozen: Object.keys(extras.fingerprint).sort() } : {}),
     panel: g.panel,
   };
   const failSamples = Object.fromEntries(g.panel.failed.map((f) => [f.id, f.error]));
@@ -891,7 +1132,9 @@ export async function establishWithDependencies(
   const respondingFamilyCount = distinctFamilies(respondingPanel);
   const respondingFamilyNames = [...new Set(respondingPanel.map((j) => j.family))];
   const resolvedFamilyNames = [...new Set(panel.map((j) => j.family))];
-  const familyDegraded = respondingFamilyCount < 2;
+  // Only rows a judge was asked about can be under-corroborated: a corpus the frozen checks
+  // decided in full called no judge, so no family is missing from it.
+  const familyDegraded = g.total - g.check_decided > 0 && respondingFamilyCount < 2;
 
   // A8: a baseline is the ONE artefact every future verdict is measured against and it
   // cannot be revised — refuse to freeze it on a damaged judge panel. Without this gate a
@@ -927,6 +1170,21 @@ export async function establishWithDependencies(
           : "") +
         `. REFUSED to freeze — a baseline frozen on a damaged panel poisons every future comparison. ` +
         `Restore the judge plane and re-establish.`,
+    };
+  }
+
+  if (!reproduced && costObjective) {
+    // Not drafted as a refusal candidate: nothing was measured, so there is no corpus
+    // finding to record.
+    return {
+      baseline_id: null,
+      reproduced: false,
+      refused_because: "not_scorable",
+      ...common,
+      reason:
+        `No scorable rows (${g.total} shipped, ${g.inconclusive_n} without a consensus). A cost objective needs a measured ` +
+        `failure rate for a later saving to hold. REFUSED — fix the rubric or the corpus, do not freeze.` +
+        describeVoteCoverage(g.votes, { effective_n: g.effective_n, total: g.total, unavailable_error_samples: failSamples }),
     };
   }
 
@@ -982,7 +1240,20 @@ export async function establishWithDependencies(
     reproduced: true,
     // The retention decision lives in an import-clean core so it is reachable by the offline gate;
     // inlining it here made the single most load-bearing line of the feature untestable.
-    per_row: resolveRetainedRows(args.retain_rows, g.rows),
+    // Held-out rows are never retained: their grades are the one thing the Player must not read.
+    per_row: resolveRetainedRows(args.retain_rows, split ? g.rows.filter((r) => !heldOutIds.has(r.id.trim())) : g.rows),
+    instrument: instrumentColumn
+      ? buildInstrument({
+          ...(costObjective ? { objective: "cost" as const } : {}),
+          ...(extras.fingerprint ? { fingerprint: extras.fingerprint } : {}),
+          ...(extras.selection ? { selection: extras.selection } : {}),
+          ...(g.capture_variance ? { capture_band: g.capture_variance.band } : {}),
+          ...(split ? { split } : {}),
+          ...(extras.checks ? { checks: extras.checks } : {}),
+          ...(extras.expected ? { expected: extras.expected } : {}),
+          ...(baselineCost ? { cost: baselineCost } : {}),
+        })
+      : null,
   });
   if (receiptId) {
     // Fail-open, same contract as the async job worker: the reverse
@@ -1010,8 +1281,15 @@ export async function establishWithDependencies(
     reproduced: true,
     ...common,
     reason:
-      `Baseline frozen (rubric ${hash.slice(0, 12)}…). Bug reproduced: failure rate ${pct(g.rate)} on ` +
-      `n=${g.effective_n} (${g.fails} absolute).` +
+      (costObjective
+        ? `Baseline frozen (rubric ${hash.slice(0, 12)}…). Cost objective: mean declared cost ${baselineCost!.mean} per row over ` +
+          `${baselineCost!.n} rows; the failure rate to hold is ${pct(g.rate)} on n=${g.effective_n} (${g.fails} absolute).`
+        : `Baseline frozen (rubric ${hash.slice(0, 12)}…). Bug reproduced: failure rate ${pct(g.rate)} on ` +
+          `n=${g.effective_n} (${g.fails} absolute).`) +
+      describeSplit(split, heldOutGated) +
+      (extras.checks ? ` ${g.check_decided} of ${g.total} rows were decided by the frozen checks without a judge.` : "") +
+      (extras.fingerprint ? ` Capture fingerprint frozen (${Object.keys(extras.fingerprint).length} name(s)); declare it again on every verify.` : "") +
+      selectionWarning({ selection: extras.selection, captureLabels: distinctCaptureLabels(outputs), rate: g.rate }) +
       (lowN ? ` ⚠ effective-N ${g.effective_n} < ${th.min_n}: verify will return inconclusive until the corpus is expanded (G2).` : "") +
       describeVoteCoverage(g.votes, { effective_n: g.effective_n, total: g.total, unavailable_error_samples: failSamples }),
   };
@@ -1028,6 +1306,12 @@ export interface VerifyArgs {
   player_model?: string;
   player_family?: string;
   thresholds?: Thresholds;
+  /**
+   * The capture rig behind candidate_outputs, declared the same way as on establish_baseline.
+   * Compared against the fingerprint frozen with the baseline: a frozen name that comes back
+   * with a different value, or not at all, means something besides the change under test moved.
+   */
+  fingerprint?: Record<string, string>;
 }
 
 export interface VerifyResult {
@@ -1054,7 +1338,13 @@ export interface VerifyResult {
   rate_dissent_modes: string[]; // B3b: shared modes where one judge is a rate outlier ≥ rate_dissent_gap
   direction_split: boolean; // B3b: judges disagree on the SIGN of the change (some see improvement, some regression)
   direction_calibrated: boolean; // B5b: true when ≥2 judges had persisted baseline rates so direction_split/rate_dissent were computed on per-judge DELTAS (candidate − own baseline); false → legacy fallback (per-judge candidate rate vs the consensus baseline rate)
-  per_mode: { baseline: Record<string, ModeRate>; candidate: Record<string, ModeRate> };
+  per_mode: { baseline: Record<string, ModeRate>; candidate: Record<string, ModeRate> }; // on a held-out baseline, `candidate` covers the non-held-out cases only (the gates still use every row)
+  objective: "quality" | "cost"; // what the baseline froze as the thing to show
+  baseline_capture_band: number | null; // the unchanged system's own run-to-run spread, when the baseline shipped ≥2 captures; part of significance_floor
+  held_out: HeldOutReading | null; // both slices' rates, baseline and candidate, when the baseline froze a held-out split
+  capture_drift: FingerprintDrift | null; // candidate fingerprint vs the frozen one; null only when the baseline froze none. A candidate that declares nothing has every frozen name missing
+  cost: CostComparison | null; // declared cost, baseline vs candidate, when both sides priced their rows
+  check_decided_rows: number; // candidate rows the frozen deterministic checks decided without a judge
   reason: string;
   panel: CorpusGrade["panel"];
 }
@@ -1065,6 +1355,18 @@ export interface VerifyResult {
 // The production opt-in paths in this build are the synchronous terminal MCP call and
 // the local async job runner (both set it true). Test smokes may opt in separately;
 // this inventory is deliberately production-scoped.
+function trainOnlyModes(rows: RowGrade[], heldOutIds: readonly string[]): Record<string, ModeRate> {
+  const held = new Set(heldOutIds);
+  const cells: Record<string, { fails: number; n: number }> = {};
+  for (const row of rows) {
+    if (held.has(row.id.trim()) || (row.verdict !== "pass" && row.verdict !== "fail")) continue;
+    const cell = (cells[row.mode] ??= { fails: 0, n: 0 });
+    cell.n++;
+    if (row.verdict === "fail") cell.fails++;
+  }
+  return Object.fromEntries(Object.entries(cells).map(([mode, c]) => [mode, { rate: round(c.fails / c.n), n: c.n }]));
+}
+
 export async function verify(
   args: VerifyArgs,
   opts: VerifyOptions = {},
@@ -1078,10 +1380,72 @@ export async function verifyWithDependencies(
   opts: VerifyOptions = {},
 ): Promise<VerifyResult> {
   const baseline = await dependencies.loadBaseline(args.tenant, String(args.baseline_id ?? "").trim());
-  const outputs = Array.isArray(args.candidate_outputs) ? args.candidate_outputs : [];
+  let outputs = Array.isArray(args.candidate_outputs) ? args.candidate_outputs : [];
   if (outputs.length === 0) throw new Error("candidate_outputs[] is required (ship the captured candidate outputs inline)");
   assertConsistentCaptureLabeling(outputs, "candidate_outputs"); // population-mismatch guard, BEFORE spend
   const th = { ...DEF, ...(args.thresholds ?? {}) };
+  // What the baseline froze besides the rubric. Everything below that depends on it is
+  // checked BEFORE any judge is called. A stored instrument that cannot be read refuses:
+  // grading without it would silently drop the gates it carries.
+  if (baseline.instrument_unreadable) {
+    throw new Error(
+      `baseline instrument is unreadable (${baseline.instrument_unreadable}). REFUSING to grade — the checks, split and ` +
+      `fingerprint frozen with a baseline are never skipped. Re-establish the baseline.`,
+    );
+  }
+  const inst: BaselineInstrument | null = baseline.instrument ?? null;
+  const costObjective = inst?.objective === "cost";
+  if (costObjective && !inst?.cost) {
+    throw new Error("baseline objective is cost but it froze no cost. REFUSING to grade — re-establish the baseline.");
+  }
+  const candidateFingerprint = normalizeFingerprint(args.fingerprint, "fingerprint");
+  assertConsistentCostLabeling(outputs, "candidate_outputs", costObjective);
+  // A check that reads `expected` uses the values the baseline froze, by case id. Whatever
+  // the candidate rows carry is not the answer key.
+  if (inst?.expected) {
+    try {
+      outputs = applyFrozenExpected(outputs, inst.expected);
+    } catch (error) {
+      throw new Error(`candidate_outputs: ${error instanceof Error ? error.message : String(error)} Refused before grading, so no judge spend was used.`);
+    }
+  }
+  assertRowsFitChecks(inst?.checks, outputs, "candidate_outputs");
+  if (inst?.split) {
+    const missing = rowsWithoutId(outputs);
+    if (missing.length > 0) {
+      throw new Error(
+        `this baseline froze a held-out split, so every candidate row needs the \`id\` of its case (missing at index [${missing.join(", ")}]). ` +
+        `Refused before grading, so no judge spend was used.`,
+      );
+    }
+    // EVERY frozen held-out case must be in the capture — and in each labelled capture, when
+    // there are several. A candidate that ships a few of them would shrink the slice below the
+    // size at which it gates, and a capture holding one held-out row would report that row's
+    // grade as its "rate".
+    const held = new Set(inst.split.held_out_ids);
+    const byCapture = new Map<string, Set<string>>();
+    for (const row of outputs) {
+      const label = typeof row.capture === "string" && row.capture.trim() ? row.capture.trim() : "";
+      if (!byCapture.has(label)) byCapture.set(label, new Set());
+      byCapture.get(label)!.add(row.id!.trim());
+    }
+    for (const [label, ids] of byCapture) {
+      const absent = inst.split.held_out_ids.filter((id) => !ids.has(id));
+      if (absent.length > 0) {
+        throw new Error(
+          `this baseline froze a held-out split of ${held.size} cases, and ${label ? `capture '${label}'` : "candidate_outputs"} is missing ${absent.length} of them. ` +
+          `Run the candidate on the WHOLE corpus — the held-out cases are left unread while working out a change, not left out of the capture. ` +
+          `Refused before grading, so no judge spend was used.`,
+        );
+      }
+    }
+    if (!outputs.some((r) => !held.has(r.id!.trim()))) {
+      throw new Error(
+        "this baseline froze a held-out split, and candidate_outputs carries only held-out cases. Run the candidate on the WHOLE corpus. " +
+        "Refused before grading, so no judge spend was used.",
+      );
+    }
+  }
   // Corpus-size routing is the server's (B4a): a large candidate corpus is run as
   // an async job; called directly this grades any size synchronously.
   // An unreadable stored panel (judge_panel === null, raw preserved on the read
@@ -1123,6 +1487,7 @@ export async function verifyWithDependencies(
     opts.beforeProviderCall,
     dependencies.runPanel,
     th.panel_floor_votes,
+    inst?.checks,
   );
   const metric_delta = g.rate - baseline.baseline_rate; // negative = improvement (fewer failures)
   const noise_floor = 1 - Math.min(baseline.agreement, g.agreement); // conservative: the worse agreement
@@ -1133,7 +1498,28 @@ export async function verifyWithDependencies(
   // per-mode REGRESSION gate below stays on noise_floor alone (capture variance never
   // excuses a floor collapse; prefer the false alarm).
   const captureBand = g.capture_variance?.band ?? 0;
-  const significance_floor = Math.max(noise_floor, captureBand);
+  // The baseline's own band counts too: if the UNCHANGED system moved this much between
+  // two runs, a candidate that moved the same amount has shown nothing. Present only on a
+  // baseline that shipped ≥2 labelled captures (required when its corpus was failure-selected).
+  const baselineBand = inst?.capture_band ?? 0;
+  const widestBand = Math.max(captureBand, baselineBand);
+  const significance_floor = Math.max(noise_floor, widestBand);
+  const describeBand = (): string =>
+    baselineBand > captureBand
+      ? `the baseline's own capture-variance band ±${pp(baselineBand)} (the unchanged system moved that much between its replicate captures)`
+      : `the observed capture-variance band ±${pp(captureBand)} (${Object.keys(g.capture_variance?.captures ?? {}).length} replicate captures of one configuration)`;
+  const candidateCost = computeCostStats(outputs);
+  const cost = inst?.cost && candidateCost ? compareCost(inst.cost, candidateCost, th.min_cost_drop) : null;
+  const held_out = inst?.split
+    ? readHeldOut(inst.split.rates, splitRates(g.rows, inst.split.held_out_ids), inst.split.min_gate_n)
+    : null;
+  // A baseline that froze a rig holds every later capture to it. Declaring nothing is not a
+  // way round the comparison: every frozen name then counts as missing.
+  const capture_drift = inst?.fingerprint ? compareFingerprints(inst.fingerprint, candidateFingerprint ?? {}) : null;
+  // On a split baseline the per-mode breakdown handed back covers the cases the Player may
+  // read. The gates above and below still use every row; only what is REPORTED is narrowed,
+  // so a mode holding a single held-out case cannot report that case's grade.
+  const reportedCandidateModes: Record<string, ModeRate> = inst?.split ? trainOnlyModes(g.rows, inst.split.held_out_ids) : g.per_mode;
 
   const per_mode_regression: string[] = [];
   for (const [mode, cm] of Object.entries(g.per_mode)) {
@@ -1161,7 +1547,9 @@ export async function verifyWithDependencies(
   const respondingFamilyCount = distinctFamilies(respondingPanel);
   const respondingFamilyNames = [...new Set(respondingPanel.map((j) => j.family))];
   const resolvedFamilyNames = [...new Set(panel.map((j) => j.family))];
-  const familyDegraded = respondingFamilyCount < 2;
+  // Only rows a judge was asked about can be under-corroborated: a corpus the frozen checks
+  // decided in full called no judge, so no family is missing from it.
+  const familyDegraded = g.total - g.check_decided > 0 && respondingFamilyCount < 2;
 
   // ── B3b rate-level dissent + B5b per-judge calibration (§9.6.future / §6 read #3) ─
   // The verdict reports a consensus/median rate; these catch the case the median
@@ -1249,10 +1637,38 @@ export async function verifyWithDependencies(
     reason =
       `Inter-judge agreement ${pct(g.agreement)} is below the judge-variance floor ${pct(th.judge_variance_floor)} — ` +
       `the label cannot support a verdict regardless of its value (origin: judge-variance). Recalibrate / escalate judges.`;
+  } else if (costObjective && cost) {
+    // Cost objective: the quality gates above still ran in full. From here the failure rate
+    // is a guard — it may not rise — and the declared cost is what has to move.
+    const costLine =
+      `declared cost per row ${cost.baseline_mean} → ${cost.candidate_mean} (${cost.change <= 0 ? "down" : "up"} ${pct(Math.abs(cost.change))})`;
+    if (metric_delta > th.cost_hold_pp) {
+      reason =
+        `Quality did NOT hold: failure rate rose ${pp(metric_delta)} (baseline ${pct(baseline.baseline_rate)} → ${pct(g.rate)}), ` +
+        `more than the ${pp(th.cost_hold_pp)} a cost change may give up; ${costLine}. A saving that costs quality does not ship.`;
+    } else if (!floor_intact) {
+      reason =
+        `Quality did NOT hold on [${per_mode_regression.join(", ")}] (worse by >${pp(th.regression_pp)} on that mode); ${costLine}. ` +
+        `A saving that collapses one mode does not ship.`;
+    } else if (cost.dearer) {
+      reason = `Candidate is DEARER: ${costLine}, beyond the ${pct(cost.required_drop)} that counts as a real difference. Revert.`;
+    } else if (!cost.cheaper) {
+      inconclusive = true;
+      reason =
+        `Quality held (failure rate ${pct(baseline.baseline_rate)} → ${pct(g.rate)}), but the saving is not established: ${costLine}, ` +
+        `and a saving has to exceed ${pct(cost.required_drop)}` +
+        (cost.band > th.min_cost_drop ? ` (the cost moved ±${pct(cost.band)} between replicate captures of one configuration)` : "") +
+        `. INCONCLUSIVE, NOT a saving.`;
+    } else {
+      passed = true;
+      reason =
+        `Saving confirmed: ${costLine}, more than the ${pct(cost.required_drop)} required, with quality held ` +
+        `(failure rate ${pct(baseline.baseline_rate)} → ${pct(g.rate)}, floor intact across all shared modes).`;
+    }
   } else if (Math.abs(metric_delta) <= significance_floor) {
     inconclusive = true;
-    const floorBit = captureBand > noise_floor
-      ? `the observed capture-variance band ±${pp(captureBand)} (${Object.keys(g.capture_variance!.captures).length} replicate captures of one configuration — wider than the judge noise floor ±${pp(noise_floor)}, so the CAPTURE, not the judges, is the binding uncertainty)`
+    const floorBit = widestBand > noise_floor
+      ? `${describeBand()} — wider than the judge noise floor ±${pp(noise_floor)}, so the CAPTURE, not the judges, is the binding uncertainty`
       : `the noise floor ±${pp(noise_floor)} (1 − inter-judge agreement)`;
     reason =
       `|delta| ${pp(Math.abs(metric_delta))} is within ${floorBit}. ` +
@@ -1286,10 +1702,52 @@ export async function verifyWithDependencies(
     passed = true;
     reason =
       `Improvement confirmed: failure rate fell ${pp(metric_delta)} (baseline ${pct(baseline.baseline_rate)} → ${pct(g.rate)}), ` +
-      (captureBand > 0
-        ? `outside both the noise floor ±${pp(noise_floor)} and the observed capture-variance band ±${pp(captureBand)} (${Object.keys(g.capture_variance!.captures).length} replicate captures), `
+      (widestBand > 0
+        ? `outside both the noise floor ±${pp(noise_floor)} and ${describeBand()}, `
         : `outside the noise floor ±${pp(noise_floor)}, `) +
       `floor intact across all shared modes.`;
+  }
+
+  // ── Two checks on a would-be pass that the rate alone cannot make ──────────────
+  // Capture drift: the comparison only credits the change if nothing else moved.
+  if (capture_drift?.drifted) {
+    const what = [
+      capture_drift.changed.length ? `changed [${capture_drift.changed.join(", ")}]` : "",
+      capture_drift.missing.length ? `no longer declared [${capture_drift.missing.join(", ")}]` : "",
+    ].filter(Boolean).join("; ");
+    if (passed) {
+      passed = false;
+      inconclusive = true;
+      failure_origin = "capture-drift";
+      reason =
+        `The capture rig is not the one the baseline froze: ${what}. The rate moved (${pp(metric_delta)}), but something besides ` +
+        `the change under test moved with it, so the difference cannot be credited to the change (origin: capture-drift). ` +
+        `Re-capture the candidate on the frozen rig, or re-establish the baseline on the new one.`;
+    } else {
+      reason += ` ⚠ capture drift: the candidate's fingerprint ${what} against the baseline's — this reading compares two different rigs.`;
+    }
+  }
+  // Held-out: a change that only helps the cases it was tuned on has learned the cases.
+  if (held_out) {
+    const line =
+      `Held-out cases: ${pct(held_out.baseline.held_out.rate)} → ${pct(held_out.candidate.held_out.rate)} ` +
+      `(n=${held_out.candidate.held_out.n}); the rest: ${pct(held_out.baseline.train.rate)} → ${pct(held_out.candidate.train.rate)} ` +
+      `(n=${held_out.candidate.train.n}).`;
+    const heldBack = costObjective ? held_out.held_out_delta > th.cost_hold_pp : held_out.held_out_delta >= 0;
+    if (passed && held_out.gated && heldBack) {
+      passed = false;
+      inconclusive = true;
+      failure_origin = "held-out-flat";
+      reason = costObjective
+        ? `The saving holds quality on the cases the change was worked out on, but NOT on the held-out ones. ${line} ` +
+          `Quality that only holds on the cases that were read has not been shown to hold (origin: held-out-flat).`
+        : `The failure rate fell overall (${pp(metric_delta)}), but NOT on the held-out cases. ${line} ` +
+          `An improvement confined to the cases that were read is fitted to them, not a fix (origin: held-out-flat). ` +
+          `Look for what the change assumes about those specific cases.`;
+    } else {
+      reason += ` ${line}` +
+        (held_out.gated ? "" : ` ⚠ Fewer than ${held_out.min_gate_n} scorable held-out rows on one side: reported, too small to block a pass.`);
+    }
   }
 
   let confidence: VerifyResult["confidence"] = inconclusive
@@ -1357,7 +1815,13 @@ export async function verifyWithDependencies(
     rate_dissent_modes,
     direction_split: direction.split,
     direction_calibrated,
-    per_mode: { baseline: baseline.per_mode, candidate: g.per_mode },
+    per_mode: { baseline: baseline.per_mode, candidate: reportedCandidateModes },
+    objective: costObjective ? "cost" : "quality",
+    baseline_capture_band: inst?.capture_band ?? null,
+    held_out,
+    capture_drift,
+    cost,
+    check_decided_rows: g.check_decided,
     reason,
     panel: g.panel,
   };

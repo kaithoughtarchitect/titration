@@ -69,7 +69,9 @@ globalThis.fetch = async (url, init) => {
     }
     if (response) {
       prompts.push(String(user));
-      return Response.json({ choices: [{ message: { content: JSON.stringify(response) } }] });
+      // Ideal-model transport: names the requested model as the one that served it,
+      // which is what every recorded reply does (fixtures/openrouter/recorded).
+      return Response.json({ model: body.model, choices: [{ finish_reason: "stop", message: { content: JSON.stringify(response) } }] });
     }
   }
   unexpectedHttp++;
@@ -136,7 +138,8 @@ try {
   for (const config of [undefined, "", " \t "]) {
     await session(config, async (client) => {
       const { tools } = await client.listTools();
-      check("all 19 registered routes have an explicit policy classification", JSON.stringify(tools.map((t) => t.name).sort()) === JSON.stringify([...mandatory, ...optional, "harness_validate"].sort()));
+      check("all 20 registered routes have an explicit policy classification", JSON.stringify(tools.map((t) => t.name).sort()) === JSON.stringify([...mandatory, ...optional, "harness_validate", "corpus_audit"].sort()));
+      check("corpus_audit is stateless metadata", !("project" in tools.find((t) => t.name === "corpus_audit")!.inputSchema.properties!));
       for (const name of mandatory) {
         const description = String(tools.find((t) => t.name === name)?.inputSchema.properties?.project && (tools.find((t) => t.name === name)!.inputSchema.properties!.project as { description: string }).description);
         check(`${name} metadata describes automatic stdio and independent assertions`, /automatic stdio/i.test(description) && /omit project/i.test(description) && /client.*roots/i.test(description) && /independent matching assertions/i.test(description) && /not overrides/i.test(description) && /invalid.*conflicting/i.test(description));
