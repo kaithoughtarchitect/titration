@@ -1,0 +1,204 @@
+{
+  "id": "google/gemini-4-neon",
+  "canonical_slug": "google/gemini-4-neon-20261118",
+  "hugging_face_id": null,
+  "is_open_weight": false,
+  "name": "Google: Gemini 4 Neon",
+  "created": 1795006977,
+  "description": "Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is suited for repository and terminal coding, web...",
+  "context_length": 1048576,
+  "architecture": {
+    "modality": "text+image+file+audio+video->text",
+    "input_modalities": [
+      "audio",
+      "file",
+      "image",
+      "text",
+      "video"
+    ],
+    "output_modalities": [
+      "text"
+    ],
+    "tokenizer": "Gemini",
+    "instruct_type": null
+  },
+  "pricing": {
+    "prompt": "0.000003",
+    "completion": "0.000015",
+    "image": "0.000003",
+    "audio": "0.000003",
+    "input_audio_cache": "0.00000015",
+    "web_search": "0.014",
+    "internal_reasoning": "0.000015",
+    "input_cache_read": "0.00000015",
+    "input_cache_write": "0.0000000833333333333333"
+  },
+  "top_provider": {
+    "context_length": 1048576,
+    "max_completion_tokens": 943718,
+    "is_moderated": false
+  },
+  "per_request_limits": null,
+  "supported_parameters": [
+    "include_reasoning",
+    "max_tokens",
+    "reasoning",
+    "reasoning_effort",
+    "response_format",
+    "seed",
+    "stop",
+    "structured_outputs",
+    "temperature",
+    "tool_choice",
+    "tools",
+    "top_p"
+  ],
+  "default_parameters": {},
+  "supported_voices": null,
+  "knowledge_cutoff": null,
+  "expiration_date": null,
+  "links": {
+    "details": "/api/v1/models/google/gemini-4-neon-20261118/endpoints"
+  },
+  "endpoints": [
+    "/api/v1/chat/completions",
+    "/api/v1/completions",
+    "/api/v1/messages",
+    "/api/v1/responses"
+  ],
+  "benchmarks": {
+    "design_arena": [
+      {
+        "arena": "agents",
+        "category": "codeart",
+        "elo": 1260,
+        "win_rate": 60.9,
+        "rank": 1
+      },
+      {
+        "arena": "agents",
+        "category": "codetovideo",
+        "elo": 1344,
+        "win_rate": 75.3,
+        "rank": 3
+      },
+      {
+        "arena": "agents",
+        "category": "fullstack",
+        "elo": 1387,
+        "win_rate": 61.9,
+        "rank": 5
+      },
+      {
+        "arena": "agents",
+        "category": "mobileapps",
+        "elo": 1297,
+        "win_rate": 61.3,
+        "rank": 4
+      },
+      {
+        "arena": "agents",
+        "category": "pdf",
+        "elo": 1293,
+        "win_rate": 64.4,
+        "rank": 5
+      },
+      {
+        "arena": "agents",
+        "category": "spreadsheet",
+        "elo": 1272,
+        "win_rate": 67.1,
+        "rank": 11
+      },
+      {
+        "arena": "agents",
+        "category": "webapps",
+        "elo": 1293,
+        "win_rate": 61.5,
+        "rank": 6
+      },
+      {
+        "arena": "models",
+        "category": "3d",
+        "elo": 1457,
+        "win_rate": 65.4,
+        "rank": 3
+      },
+      {
+        "arena": "models",
+        "category": "asciiart",
+        "elo": 1472,
+        "win_rate": 77.4,
+        "rank": 1
+      },
+      {
+        "arena": "models",
+        "category": "codecategories",
+        "elo": 1435,
+        "win_rate": 60.1,
+        "rank": 7
+      },
+      {
+        "arena": "models",
+        "category": "dataviz",
+        "elo": 1339,
+        "win_rate": 60.8,
+        "rank": 7
+      },
+      {
+        "arena": "models",
+        "category": "gamedev",
+        "elo": 1392,
+        "win_rate": 65.2,
+        "rank": 7
+      },
+      {
+        "arena": "models",
+        "category": "svg",
+        "elo": 1386,
+        "win_rate": 52.2,
+        "rank": 5
+      },
+      {
+        "arena": "models",
+        "category": "uicomponent",
+        "elo": 1352,
+        "win_rate": 60.8,
+        "rank": 5
+      },
+      {
+        "arena": "models",
+        "category": "website",
+        "elo": 1388,
+        "win_rate": 56.3,
+        "rank": 8
+      }
+    ],
+    "artificial_analysis": {
+      "intelligence_index": 62,
+      "coding_index": null,
+      "agentic_index": null,
+      "finance_and_accounting_index": 65,
+      "strategy_and_ops_index": 64,
+      "legal_index": 64,
+      "healthcare_and_medical_index": 60,
+      "engineering_index": 67,
+      "economics_index": 62,
+      "cyber_index": null,
+      "openness_index": null,
+      "multilingual_index": null,
+      "decision_index": null,
+      "coding_agent_index": null
+    }
+  },
+  "reasoning": {
+    "mandatory": true,
+    "supported_efforts": [
+      "xhigh",
+      "high",
+      "medium",
+      "low"
+    ],
+    "default_effort": "medium"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "gen-1797454217-aqo6YhRhXm0xIZmBpr9n",
+  "object": "chat.completion",
+  "created": 1797454217,
+  "model": "google/gemini-4-neon",
+  "provider": "Google",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "message": {
+        "role": "assistant",
+        "content": "ok",
+        "refusal": null,
+        "reasoning": null,
+        "reasoning_details": [
+          {
+            "type": "reasoning.encrypted",
+            "data": "AY89a1/WJrF1ABRuyweb6Aeq4vejLWhoUZEvu9TB8gGm0mU6xPaUHtUlKwTGGRqsSmNQygmduMHfyCiWQGkwGJb8VzGK9MpJ8lWrxYqurYOnjfvXaEfrIV/WmhhV8AN3zSzObyvRlxFYUDlh0wQppTS9RvSNMiqjsDU9hZOFCH8R/+UcodgjtdzBlumv7xU64GK8cXpmOAj2Pngf27gqqX4b6pTRgQXX/o2uICI/HcILTtsASbUquuLFKSYuUUT1vw+vPcegqFELLS+5UtBWrSD1+Av33bvk0IbmLRIK59AmKFufW9gOWjn/uKenFmyZuzqSZG67D3ooph4mpL/67f80LDaeIRmIod70cLxT7G4=.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS00LW5lb24tMjAyNjExMTh8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+            "format": "google-gemini-v1",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 41,
+    "completion_tokens": 24,
+    "total_tokens": 65,
+    "cost": 0.000483,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.000483,
+      "upstream_inference_prompt_cost": 0.000123,
+      "upstream_inference_completions_cost": 0.00036
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 22,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

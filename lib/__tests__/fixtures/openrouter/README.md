@@ -14,6 +14,10 @@ membership, halted.
 The self-hosted picker never displays the index, so it is not an admission gate here. The models
 they replace are halted with a "superseded by" reason, never removed (stored panel locks still load).
 2026-11-06: GPT-6.1 Terra admitted with recorded U1 receipts, on the same terms.
+2026-12-16: GPT-6.2 Sol, Kimi K3.1 Pro, GLM 5.4, DeepSeek V4.1 Flash 1214, MiniMax M4, Gemini 4 Neon and
+Qwen4 Max admitted with recorded U1 receipts, on the same terms. Each replaces the previous model
+from its vendor on the roster; the replaced ids are halted with a "superseded by" reason.
+`npm run roster:check` reports when a listed id has been withdrawn or a newer one exists.
 
 Offline `npm test` must not call OpenRouter or any real database.
 Any future live probe is disposable-only and is recorded here before
@@ -47,6 +51,13 @@ Identity is the OpenRouter slug. Order is the admission ledger order:
 22. `deepseek/deepseek-v4.1-flash`
 23. `x-ai/grok-4.7`
 24. `openai/gpt-6.1-terra`
+25. `openai/gpt-6.2-sol`
+26. `moonshotai/kimi-k3.1-pro`
+27. `z-ai/glm-5.4`
+28. `deepseek/deepseek-v4.1-flash-1214`
+29. `minimax/minimax-m4`
+30. `google/gemini-4-neon`
+31. `qwen/qwen4-max`
 
 ## Files
 

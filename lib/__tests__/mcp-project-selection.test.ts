@@ -22,7 +22,7 @@ const envKeys = ["TITRATION_DATABASE_URL", "OPENROUTER_API_KEY", "TITRATION_JUDG
 const savedEnv = envKeys.map((key) => process.env[key]);
 process.env.TITRATION_DATABASE_URL = "postgres://127.0.0.1:1/titration-offline-only";
 process.env.OPENROUTER_API_KEY = "ideal-model-offline-not-a-key";
-process.env.TITRATION_JUDGES = "openai/gpt-6-sol,moonshotai/kimi-k3,deepseek/deepseek-v4-pro-0813";
+process.env.TITRATION_JUDGES = "openai/gpt-6.2-sol,moonshotai/kimi-k3.1-pro,deepseek/deepseek-v4-pro-0813";
 const originalFetch = globalThis.fetch;
 const originalGetStore = AsyncLocalStorage.prototype.getStore;
 let storage = 0, provider = 0, subprocess = 0, jobs = 0, unexpectedHttp = 0;

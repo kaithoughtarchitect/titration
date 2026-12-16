@@ -1,0 +1,567 @@
+{
+  "data": {
+    "id": "openai/gpt-6.2-sol",
+    "name": "OpenAI: GPT-6.2 Sol",
+    "created": 1794938371,
+    "description": "GPT-6.2 Sol is an upgrade to GPT-6.1 Sol from OpenAI, positioned below the flagship GPT-6.2 Astra in the GPT-6.2 series. It is an efficient, versatile model for everyday work, suited...",
+    "architecture": {
+      "tokenizer": "GPT",
+      "instruct_type": null,
+      "modality": "text+image+file->text",
+      "input_modalities": [
+        "file",
+        "image",
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpoints": [
+      {
+        "name": "Google | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000001",
+          "input_cache_write": "0.0000025",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000004",
+              "completion": "0.000015",
+              "input_cache_read": "0.0000002",
+              "input_cache_write": "0.000005"
+            }
+          ]
+        },
+        "provider_name": "Google",
+        "tag": "google-vertex/global",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "structured_outputs",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.92826398852223,
+        "supports_implicit_caching": false,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2222,
+          "p75": 3794,
+          "p90": 7770.6,
+          "p99": 29809.239999999743
+        },
+        "throughput_last_30m": {
+          "p50": 65,
+          "p75": 53,
+          "p90": 41,
+          "p99": 21
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2222,
+              "p75": 3794,
+              "p90": 7770.6,
+              "p99": 29809.239999999743
+            },
+            "throughput": {
+              "p50": 65,
+              "p75": 53,
+              "p90": 41,
+              "p99": 21
+            },
+            "request_count": 1589
+          }
+        }
+      },
+      {
+        "name": "OpenAI | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "web_search": "0.01",
+          "input_cache_read": "0.0000001",
+          "input_cache_write": "0.0000025",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000004",
+              "completion": "0.000015",
+              "input_cache_read": "0.0000002",
+              "input_cache_write": "0.000005"
+            }
+          ]
+        },
+        "provider_name": "OpenAI",
+        "tag": "openai",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": 922000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "web_search"
+          },
+          "openrouter:apply_patch": {
+            "type": "apply_patch"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2315.5,
+          "p75": 5845.75,
+          "p90": 11654.600000000008,
+          "p99": 39435.350000000006
+        },
+        "throughput_last_30m": {
+          "p50": 59,
+          "p75": 46,
+          "p90": 35,
+          "p99": 17
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2315.5,
+              "p75": 5845.75,
+              "p90": 11654.600000000008,
+              "p99": 39435.350000000006
+            },
+            "throughput": {
+              "p50": 59,
+              "p75": 46,
+              "p90": 35,
+              "p99": 17
+            },
+            "request_count": 166613
+          }
+        }
+      },
+      {
+        "name": "Azure | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "web_search": "0.01",
+          "input_cache_read": "0.0000001",
+          "input_cache_write": "0.0000025",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000004",
+              "completion": "0.000015",
+              "input_cache_read": "0.0000002",
+              "input_cache_write": "0.000005"
+            }
+          ]
+        },
+        "provider_name": "Azure",
+        "tag": "azure",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": 922000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_completion_tokens",
+          "tools",
+          "tool_choice",
+          "verbosity",
+          "response_format",
+          "seed",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "web_search"
+          },
+          "openrouter:apply_patch": {
+            "type": "apply_patch"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2744,
+          "p75": 4329,
+          "p90": 7117.800000000001,
+          "p99": 19667.1
+        },
+        "throughput_last_30m": {
+          "p50": 64,
+          "p75": 40,
+          "p90": 26,
+          "p99": 11
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2744,
+              "p75": 4329,
+              "p90": 7117.800000000001,
+              "p99": 19667.1
+            },
+            "throughput": {
+              "p50": 64,
+              "p75": 40,
+              "p90": 26,
+              "p99": 11
+            },
+            "request_count": 2614
+          }
+        }
+      },
+      {
+        "name": "Amazon Bedrock | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "web_search": "0.012",
+          "input_cache_read": "0.0000001",
+          "input_cache_write": "0.0000025",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000004",
+              "completion": "0.000015",
+              "input_cache_read": "0.0000002",
+              "input_cache_write": "0.000005"
+            }
+          ]
+        },
+        "provider_name": "Amazon Bedrock",
+        "tag": "amazon-bedrock/global",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": 922000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "tools",
+          "tool_choice",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.71181556195965,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "web_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1505,
+          "p75": 2653.25,
+          "p90": 4743.7,
+          "p99": 8683.359999999997
+        },
+        "throughput_last_30m": {
+          "p50": 57,
+          "p75": 44,
+          "p90": 32,
+          "p99": 17.33
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1505,
+              "p75": 2653.25,
+              "p90": 4743.7,
+              "p99": 8683.359999999997
+            },
+            "throughput": {
+              "p50": 57,
+              "p75": 44,
+              "p90": 32,
+              "p99": 17.33
+            },
+            "request_count": 1020
+          }
+        }
+      },
+      {
+        "name": "OpenAI | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000004",
+          "completion": "0.00002",
+          "web_search": "0.01",
+          "input_cache_read": "0.0000002",
+          "input_cache_write": "0.000005",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000008",
+              "completion": "0.00003",
+              "input_cache_read": "0.0000004",
+              "input_cache_write": "0.00001"
+            }
+          ]
+        },
+        "provider_name": "OpenAI",
+        "tag": "openai/fast",
+        "service_tier": "priority",
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": 922000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "web_search"
+          },
+          "openrouter:apply_patch": {
+            "type": "apply_patch"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 757,
+          "p75": 2071.5,
+          "p90": 7808.300000000042,
+          "p99": 66362.41
+        },
+        "throughput_last_30m": {
+          "p50": 99,
+          "p75": 82,
+          "p90": 65,
+          "p99": 37
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 757,
+              "p75": 2071.5,
+              "p90": 7808.300000000042,
+              "p99": 66362.41
+            },
+            "throughput": {
+              "p50": 99,
+              "p75": 82,
+              "p90": 65,
+              "p99": 37
+            },
+            "request_count": 18431
+          }
+        }
+      },
+      {
+        "name": "OpenAI | openai/gpt-6.2-sol-20261117",
+        "model_id": "openai/gpt-6.2-sol",
+        "model_name": "OpenAI: GPT-6.2 Sol",
+        "context_length": 1050000,
+        "pricing": {
+          "prompt": "0.000006",
+          "completion": "0.00003",
+          "web_search": "0.01",
+          "input_cache_read": "0.0000003",
+          "input_cache_write": "0.0000075",
+          "discount": 0,
+          "overrides": [
+            {
+              "min_prompt_tokens": 272000,
+              "prompt": "0.000012",
+              "completion": "0.000045",
+              "input_cache_read": "0.0000006",
+              "input_cache_write": "0.000015"
+            }
+          ]
+        },
+        "provider_name": "OpenAI",
+        "tag": "openai/ultrafast",
+        "service_tier": "ultrafast",
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": 922000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "verbosity",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "web_search"
+          },
+          "openrouter:apply_patch": {
+            "type": "apply_patch"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 735,
+          "p75": 3436,
+          "p90": 6927.800000000007,
+          "p99": 18092.359999999997
+        },
+        "throughput_last_30m": {
+          "p50": 161,
+          "p75": 108,
+          "p90": 78.4,
+          "p99": 59.959999999999994
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 735,
+              "p75": 3436,
+              "p90": 6927.800000000007,
+              "p99": 18092.359999999997
+            },
+            "throughput": {
+              "p50": 161,
+              "p75": 108,
+              "p90": 78.4,
+              "p99": 59.959999999999994
+            },
+            "request_count": 97
+          }
+        }
+      }
+    ]
+  }
+}

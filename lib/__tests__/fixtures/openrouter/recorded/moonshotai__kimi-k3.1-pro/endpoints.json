@@ -1,0 +1,3590 @@
+{
+  "data": {
+    "id": "moonshotai/kimi-k3.1-pro",
+    "name": "MoonshotAI: Kimi K3.1 Pro",
+    "created": 1792778188,
+    "description": "Kimi K3.1 Pro is Moonshot AI's flagship open-weight multimodal reasoning model and a post-trained successor to Kimi K3, with a 1M-token context window. It is built for long-horizon coding, 3D...",
+    "architecture": {
+      "tokenizer": "Other",
+      "instruct_type": null,
+      "modality": "text+image+video->text",
+      "input_modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpoints": [
+      {
+        "name": "Relace | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000001995",
+          "completion": "0.000008",
+          "input_cache_read": "0.00000019",
+          "discount": 0
+        },
+        "provider_name": "Relace",
+        "tag": "relace/prime",
+        "service_tier": "priority",
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "stop",
+          "max_tokens",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "structured_outputs",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.375,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1369.5,
+          "p75": 1948,
+          "p90": 2747.4999999999995,
+          "p99": 9670.989999999987
+        },
+        "throughput_last_30m": {
+          "p50": 80,
+          "p75": 59,
+          "p90": 42,
+          "p99": 17.55
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1369.5,
+              "p75": 1948,
+              "p90": 2747.4999999999995,
+              "p99": 9670.989999999987
+            },
+            "throughput": {
+              "p50": 80,
+              "p75": 59,
+              "p90": 42,
+              "p99": 17.55
+            },
+            "request_count": 3150
+          }
+        }
+      },
+      {
+        "name": "Wafer | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 770000,
+        "pricing": {
+          "prompt": "0.00000021",
+          "completion": "0.0000081",
+          "input_cache_read": "0.00000018",
+          "discount": 0
+        },
+        "provider_name": "Wafer",
+        "tag": "wafer/us",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 693000,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "min_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.65277777777779,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 432,
+          "p75": 721.25,
+          "p90": 1380,
+          "p99": 4789.510000000006
+        },
+        "throughput_last_30m": {
+          "p50": 107,
+          "p75": 86,
+          "p90": 58,
+          "p99": 23
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 432,
+              "p75": 721.25,
+              "p90": 1380,
+              "p99": 4789.510000000006
+            },
+            "throughput": {
+              "p50": 107,
+              "p75": 86,
+              "p90": 58,
+              "p99": 23
+            },
+            "request_count": 25778
+          }
+        }
+      },
+      {
+        "name": "KT | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000003",
+          "completion": "0.000008",
+          "input_cache_read": "0.00000015",
+          "discount": 0
+        },
+        "provider_name": "KT",
+        "tag": "kt",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": 1048576,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "temperature",
+          "top_k",
+          "top_p",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3154.5,
+          "p75": 4569.25,
+          "p90": 8076.5,
+          "p99": 14810.24999999996
+        },
+        "throughput_last_30m": {
+          "p50": 47,
+          "p75": 26,
+          "p90": 14,
+          "p99": 7.76
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3154.5,
+              "p75": 4569.25,
+              "p90": 8076.5,
+              "p99": 14810.24999999996
+            },
+            "throughput": {
+              "p50": 47,
+              "p75": 26,
+              "p90": 14,
+              "p99": 7.76
+            },
+            "request_count": 946
+          }
+        }
+      },
+      {
+        "name": "Pareto Inference | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000004",
+          "completion": "0.000007",
+          "input_cache_read": "0.00000014",
+          "discount": 0
+        },
+        "provider_name": "Pareto Inference",
+        "tag": "pareto-inference/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "parallel_tool_calls",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "logprobs",
+          "top_logprobs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": -5,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 95.90973201692525,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": null,
+        "throughput_last_30m": null
+      },
+      {
+        "name": "Fireworks | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000001",
+          "completion": "0.000005",
+          "input_cache_read": "0.0000001",
+          "discount": 0
+        },
+        "provider_name": "Fireworks",
+        "tag": "fireworks/spot",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "repetition_penalty",
+          "logit_bias",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 98.09596344249809,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1684.5,
+          "p75": 3319.75,
+          "p90": 6752,
+          "p99": 52757.25
+        },
+        "throughput_last_30m": {
+          "p50": 61,
+          "p75": 44,
+          "p90": 27,
+          "p99": 5
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1684.5,
+              "p75": 3319.75,
+              "p90": 6752,
+              "p99": 52757.25
+            },
+            "throughput": {
+              "p50": 61,
+              "p75": 44,
+              "p90": 27,
+              "p99": 5
+            },
+            "request_count": 2276
+          }
+        }
+      },
+      {
+        "name": "Sail Research | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000012",
+          "completion": "0.00000935",
+          "input_cache_read": "0.0000001",
+          "discount": 0
+        },
+        "provider_name": "Sail Research",
+        "tag": "sail-research/fp4/us",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "presence_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "logprobs",
+          "top_logprobs",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1652,
+          "p75": 2449,
+          "p90": 3492,
+          "p99": 6083.200000000004
+        },
+        "throughput_last_30m": {
+          "p50": 45,
+          "p75": 37,
+          "p90": 31,
+          "p99": 18
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1652,
+              "p75": 2449,
+              "p90": 3492,
+              "p99": 6083.200000000004
+            },
+            "throughput": {
+              "p50": 45,
+              "p75": 37,
+              "p90": 31,
+              "p99": 18
+            },
+            "request_count": 3861
+          }
+        }
+      },
+      {
+        "name": "Sail Research | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000012",
+          "completion": "0.00000935",
+          "input_cache_read": "0.0000001",
+          "discount": 0
+        },
+        "provider_name": "Sail Research",
+        "tag": "sail-research/fp4",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "presence_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "logprobs",
+          "top_logprobs",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 923.5,
+          "p75": 1003.5,
+          "p90": 1506.1000000000006,
+          "p99": 3224.399999999998
+        },
+        "throughput_last_30m": {
+          "p50": 74,
+          "p75": 43,
+          "p90": 39,
+          "p99": 31.799999999999997
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 923.5,
+              "p75": 1003.5,
+              "p90": 1506.1000000000006,
+              "p99": 3224.399999999998
+            },
+            "throughput": {
+              "p50": 74,
+              "p75": 43,
+              "p90": 39,
+              "p99": 31.799999999999997
+            },
+            "request_count": 18
+          }
+        }
+      },
+      {
+        "name": "Fireworks | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000125",
+          "completion": "0.00000625",
+          "input_cache_read": "0.000000125",
+          "discount": 0
+        },
+        "provider_name": "Fireworks",
+        "tag": "fireworks/us/spot",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "repetition_penalty",
+          "logit_bias",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 98.86178861788618,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1534,
+          "p75": 2671.75,
+          "p90": 3985.1,
+          "p99": 15791.349999999979
+        },
+        "throughput_last_30m": {
+          "p50": 103,
+          "p75": 79,
+          "p90": 51,
+          "p99": 15
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1534,
+              "p75": 2671.75,
+              "p90": 3985.1,
+              "p99": 15791.349999999979
+            },
+            "throughput": {
+              "p50": 103,
+              "p75": 79,
+              "p90": 51,
+              "p99": 15
+            },
+            "request_count": 2070
+          }
+        }
+      },
+      {
+        "name": "InferenceNet | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000135",
+          "completion": "0.00000675",
+          "input_cache_read": "0.000000135",
+          "discount": 0
+        },
+        "provider_name": "InferenceNet",
+        "tag": "inference-net/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "min_p",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "repetition_penalty",
+          "parallel_tool_calls",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 457,
+          "p75": 738,
+          "p90": 1289,
+          "p99": 3831.520000000004
+        },
+        "throughput_last_30m": {
+          "p50": 123,
+          "p75": 86,
+          "p90": 64,
+          "p99": 33
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 457,
+              "p75": 738,
+              "p90": 1289,
+              "p99": 3831.520000000004
+            },
+            "throughput": {
+              "p50": 123,
+              "p75": 86,
+              "p90": 64,
+              "p99": 33
+            },
+            "request_count": 31017
+          }
+        }
+      },
+      {
+        "name": "InferenceNet | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000135",
+          "completion": "0.00000675",
+          "input_cache_read": "0.000000135",
+          "discount": 0
+        },
+        "provider_name": "InferenceNet",
+        "tag": "inference-net/mxfp4/us",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "min_p",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "repetition_penalty",
+          "parallel_tool_calls",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 420,
+          "p75": 654.75,
+          "p90": 1495.5000000000005,
+          "p99": 5657.159999999982
+        },
+        "throughput_last_30m": {
+          "p50": 157,
+          "p75": 120,
+          "p90": 84.69999999999999,
+          "p99": 34
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 420,
+              "p75": 654.75,
+              "p90": 1495.5000000000005,
+              "p99": 5657.159999999982
+            },
+            "throughput": {
+              "p50": 157,
+              "p75": 120,
+              "p90": 84.69999999999999,
+              "p99": 34
+            },
+            "request_count": 3102
+          }
+        }
+      },
+      {
+        "name": "Nex AGI | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000014",
+          "completion": "0.000007",
+          "input_cache_read": "0.00000014",
+          "discount": 0.3
+        },
+        "provider_name": "Nex AGI",
+        "tag": "nex-agi/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "presence_penalty",
+          "stop",
+          "temperature",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.77194982896236,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1514,
+          "p75": 1965,
+          "p90": 2719,
+          "p99": 4713.600000000001
+        },
+        "throughput_last_30m": {
+          "p50": 91,
+          "p75": 49,
+          "p90": 35,
+          "p99": 22
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1514,
+              "p75": 1965,
+              "p90": 2719,
+              "p99": 4713.600000000001
+            },
+            "throughput": {
+              "p50": 91,
+              "p75": 49,
+              "p90": 35,
+              "p99": 22
+            },
+            "request_count": 1531
+          }
+        }
+      },
+      {
+        "name": "Doubleword | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000145",
+          "completion": "0.00000725",
+          "input_cache_read": "0.000000145",
+          "discount": 0
+        },
+        "provider_name": "Doubleword",
+        "tag": "doubleword/mxfp4/eu",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "logit_bias",
+          "max_tokens",
+          "min_p",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 780,
+          "p75": 1187.5,
+          "p90": 1866.8000000000002,
+          "p99": 3905.27
+        },
+        "throughput_last_30m": {
+          "p50": 89,
+          "p75": 71,
+          "p90": 55,
+          "p99": 30
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 780,
+              "p75": 1187.5,
+              "p90": 1866.8000000000002,
+              "p99": 3905.27
+            },
+            "throughput": {
+              "p50": 89,
+              "p75": 71,
+              "p90": 55,
+              "p99": 30
+            },
+            "request_count": 1474
+          }
+        }
+      },
+      {
+        "name": "Doubleword | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000145",
+          "completion": "0.00000725",
+          "input_cache_read": "0.000000145",
+          "discount": 0
+        },
+        "provider_name": "Doubleword",
+        "tag": "doubleword/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "logit_bias",
+          "max_tokens",
+          "min_p",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "tools",
+          "tool_choice",
+          "response_format",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 612,
+          "p75": 985,
+          "p90": 1705.8000000000002,
+          "p99": 3656.520000000002
+        },
+        "throughput_last_30m": {
+          "p50": 96,
+          "p75": 76,
+          "p90": 62,
+          "p99": 34
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 612,
+              "p75": 985,
+              "p90": 1705.8000000000002,
+              "p99": 3656.520000000002
+            },
+            "throughput": {
+              "p50": 96,
+              "p75": 76,
+              "p90": 62,
+              "p99": 34
+            },
+            "request_count": 2873
+          }
+        }
+      },
+      {
+        "name": "PrimaLabs | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000015",
+          "completion": "0.000008",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "PrimaLabs",
+        "tag": "primalabs/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 32768,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.91714995857498,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 692,
+          "p75": 1092,
+          "p90": 1963.1999999999994,
+          "p99": 5222.919999999998
+        },
+        "throughput_last_30m": {
+          "p50": 149,
+          "p75": 110,
+          "p90": 76.4,
+          "p99": 19
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 692,
+              "p75": 1092,
+              "p90": 1963.1999999999994,
+              "p99": 5222.919999999998
+            },
+            "throughput": {
+              "p50": 149,
+              "p75": 110,
+              "p90": 76.4,
+              "p99": 19
+            },
+            "request_count": 1868
+          }
+        }
+      },
+      {
+        "name": "Relace | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000015",
+          "completion": "0.000008",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Relace",
+        "tag": "relace/fp4",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "stop",
+          "max_tokens",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": false,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 99.71988795518207,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1197,
+          "p75": 2954,
+          "p90": 4307,
+          "p99": 4533
+        },
+        "throughput_last_30m": {
+          "p50": 92,
+          "p75": 79.25,
+          "p90": 74.80000000000001,
+          "p99": 55.4
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1197,
+              "p75": 2954,
+              "p90": 4307,
+              "p99": 4533
+            },
+            "throughput": {
+              "p50": 92,
+              "p75": 79.25,
+              "p90": 74.80000000000001,
+              "p99": 55.4
+            },
+            "request_count": 21
+          }
+        }
+      },
+      {
+        "name": "Particle AI | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000001519",
+          "completion": "0.000007596",
+          "input_cache_read": "0.000000152",
+          "discount": 0
+        },
+        "provider_name": "Particle AI",
+        "tag": "particle-ai/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "parallel_tool_calls",
+          "logprobs",
+          "top_logprobs",
+          "temperature",
+          "top_p",
+          "top_k",
+          "min_p",
+          "max_tokens",
+          "stop",
+          "seed",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "logit_bias",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 366,
+          "p75": 576,
+          "p90": 1002.6999999999998,
+          "p99": 4379.1799999999985
+        },
+        "throughput_last_30m": {
+          "p50": 135,
+          "p75": 111,
+          "p90": 89,
+          "p99": 39
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 366,
+              "p75": 576,
+              "p90": 1002.6999999999998,
+              "p99": 4379.1799999999985
+            },
+            "throughput": {
+              "p50": 135,
+              "p75": 111,
+              "p90": 89,
+              "p99": 39
+            },
+            "request_count": 7764
+          }
+        }
+      },
+      {
+        "name": "Morph | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000001647",
+          "completion": "0.000010779",
+          "input_cache_read": "0.000000206",
+          "discount": 0
+        },
+        "provider_name": "Morph",
+        "tag": "morph/fp8",
+        "service_tier": null,
+        "quantization": "fp8",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "stop",
+          "top_p",
+          "top_k",
+          "min_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.92779783393502,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 929,
+          "p75": 1570.5,
+          "p90": 2442.7000000000007,
+          "p99": 9368.010000000031
+        },
+        "throughput_last_30m": {
+          "p50": 108,
+          "p75": 74,
+          "p90": 55,
+          "p99": 26.97
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 929,
+              "p75": 1570.5,
+              "p90": 2442.7000000000007,
+              "p99": 9368.010000000031
+            },
+            "throughput": {
+              "p50": 108,
+              "p75": 74,
+              "p90": 55,
+              "p99": 26.97
+            },
+            "request_count": 2144
+          }
+        }
+      },
+      {
+        "name": "AkashML | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.00000175",
+          "completion": "0.00001",
+          "input_cache_read": "0.00000018",
+          "discount": 0
+        },
+        "provider_name": "AkashML",
+        "tag": "akashml/fp4",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "repetition_penalty",
+          "frequency_penalty",
+          "presence_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1046,
+          "p75": 1116,
+          "p90": 1238.6,
+          "p99": 1348.7599999999998
+        },
+        "throughput_last_30m": {
+          "p50": 53,
+          "p75": 29.5,
+          "p90": 20,
+          "p99": 17.299999999999997
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1046,
+              "p75": 1116,
+              "p90": 1238.6,
+              "p99": 1348.7599999999998
+            },
+            "throughput": {
+              "p50": 53,
+              "p75": 29.5,
+              "p90": 20,
+              "p99": 17.299999999999997
+            },
+            "request_count": 7
+          }
+        }
+      },
+      {
+        "name": "Wafer | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 770000,
+        "pricing": {
+          "prompt": "0.0000018",
+          "completion": "0.000009",
+          "input_cache_read": "0.00000018",
+          "discount": 0
+        },
+        "provider_name": "Wafer",
+        "tag": "wafer/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 693000,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "min_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.91816693944354,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 841,
+          "p75": 2039,
+          "p90": 3474,
+          "p99": 14367.29999999997
+        },
+        "throughput_last_30m": {
+          "p50": 99,
+          "p75": 64,
+          "p90": 30,
+          "p99": 7
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 841,
+              "p75": 2039,
+              "p90": 3474,
+              "p99": 14367.29999999997
+            },
+            "throughput": {
+              "p50": 99,
+              "p75": 64,
+              "p90": 30,
+              "p99": 7
+            },
+            "request_count": 1791
+          }
+        }
+      },
+      {
+        "name": "DeepInfra | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000019",
+          "completion": "0.0000095",
+          "input_cache_read": "0.00000019",
+          "discount": 0.05
+        },
+        "provider_name": "DeepInfra",
+        "tag": "deepinfra/bf16",
+        "service_tier": null,
+        "quantization": "bf16",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "top_k",
+          "seed",
+          "min_p",
+          "logit_bias",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "response_format",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1522,
+          "p75": 2447,
+          "p90": 5901,
+          "p99": 17403.60000000007
+        },
+        "throughput_last_30m": {
+          "p50": 26,
+          "p75": 21,
+          "p90": 16,
+          "p99": 8
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1522,
+              "p75": 2447,
+              "p90": 5901,
+              "p99": 17403.60000000007
+            },
+            "throughput": {
+              "p50": 26,
+              "p75": 21,
+              "p90": 16,
+              "p99": 8
+            },
+            "request_count": 2271
+          }
+        }
+      },
+      {
+        "name": "DigitalOcean | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000019",
+          "completion": "0.0000095",
+          "input_cache_read": "0.00000019",
+          "discount": 0
+        },
+        "provider_name": "DigitalOcean",
+        "tag": "digitalocean",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.93055555555556,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1175,
+          "p75": 1779,
+          "p90": 3155,
+          "p99": 16148.200000000077
+        },
+        "throughput_last_30m": {
+          "p50": 144,
+          "p75": 79,
+          "p90": 49,
+          "p99": 13
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1175,
+              "p75": 1779,
+              "p90": 3155,
+              "p99": 16148.200000000077
+            },
+            "throughput": {
+              "p50": 144,
+              "p75": 79,
+              "p90": 49,
+              "p99": 13
+            },
+            "request_count": 3771
+          }
+        }
+      },
+      {
+        "name": "Makora | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00000949",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Makora",
+        "tag": "makora",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "stop",
+          "max_tokens",
+          "seed",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.10414333706606,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 885,
+          "p75": 1554,
+          "p90": 2321.8000000000025,
+          "p99": 6464.779999999959
+        },
+        "throughput_last_30m": {
+          "p50": 64.5,
+          "p75": 56,
+          "p90": 47,
+          "p99": 30
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 885,
+              "p75": 1554,
+              "p90": 2321.8000000000025,
+              "p99": 6464.779999999959
+            },
+            "throughput": {
+              "p50": 64.5,
+              "p75": 56,
+              "p90": 47,
+              "p99": 30
+            },
+            "request_count": 583
+          }
+        }
+      },
+      {
+        "name": "Inferact vLLM | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.00000025",
+          "discount": 0
+        },
+        "provider_name": "Inferact vLLM",
+        "tag": "inferact-vllm/openrouter",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 591.5,
+          "p75": 808.25,
+          "p90": 1154,
+          "p99": 2584.2500000000045
+        },
+        "throughput_last_30m": {
+          "p50": 131,
+          "p75": 97,
+          "p90": 77,
+          "p99": 47
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 591.5,
+              "p75": 808.25,
+              "p90": 1154,
+              "p99": 2584.2500000000045
+            },
+            "throughput": {
+              "p50": 131,
+              "p75": 97,
+              "p90": 77,
+              "p99": 47
+            },
+            "request_count": 2196
+          }
+        }
+      },
+      {
+        "name": "Inferact vLLM | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.00000025",
+          "discount": 0
+        },
+        "provider_name": "Inferact vLLM",
+        "tag": "inferact-vllm",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "frequency_penalty",
+          "max_tokens",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "temperature",
+          "top_k",
+          "top_p",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 578,
+          "p75": 910,
+          "p90": 2786.400000000006,
+          "p99": 9595.58
+        },
+        "throughput_last_30m": {
+          "p50": 112,
+          "p75": 78.25,
+          "p90": 56,
+          "p99": 18
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 578,
+              "p75": 910,
+              "p90": 2786.400000000006,
+              "p99": 9595.58
+            },
+            "throughput": {
+              "p50": 112,
+              "p75": 78.25,
+              "p90": 56,
+              "p99": 18
+            },
+            "request_count": 1975
+          }
+        }
+      },
+      {
+        "name": "Reka | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Reka",
+        "tag": "reka",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "max_tokens",
+          "stop",
+          "seed",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "min_p",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": false,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 871,
+          "p75": 1477,
+          "p90": 2490.0000000000023,
+          "p99": 6774.360000000001
+        },
+        "throughput_last_30m": {
+          "p50": 118,
+          "p75": 90,
+          "p90": 64,
+          "p99": 19
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 871,
+              "p75": 1477,
+              "p90": 2490.0000000000023,
+              "p99": 6774.360000000001
+            },
+            "throughput": {
+              "p50": 118,
+              "p75": 90,
+              "p90": 64,
+              "p99": 19
+            },
+            "request_count": 1477
+          }
+        }
+      },
+      {
+        "name": "Nebius | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Nebius",
+        "tag": "nebius/fp4",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "logit_bias",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 604,
+          "p75": 1004,
+          "p90": 2226.7000000000016,
+          "p99": 4390
+        },
+        "throughput_last_30m": {
+          "p50": 133,
+          "p75": 106,
+          "p90": 83,
+          "p99": 37.91
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 604,
+              "p75": 1004,
+              "p90": 2226.7000000000016,
+              "p99": 4390
+            },
+            "throughput": {
+              "p50": 133,
+              "p75": 106,
+              "p90": 83,
+              "p99": 37.91
+            },
+            "request_count": 19580
+          }
+        }
+      },
+      {
+        "name": "River | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "River",
+        "tag": "river",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 1048575,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "logprobs",
+          "top_logprobs",
+          "tool_choice",
+          "temperature",
+          "top_p",
+          "top_k",
+          "seed",
+          "max_tokens",
+          "stop",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": false,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 97.61904761904762,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 611,
+          "p75": 1107.75,
+          "p90": 1527.3000000000002,
+          "p99": 6493.7000000000035
+        },
+        "throughput_last_30m": {
+          "p50": 66,
+          "p75": 55.5,
+          "p90": 33,
+          "p99": 28.5
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 611,
+              "p75": 1107.75,
+              "p90": 1527.3000000000002,
+              "p99": 6493.7000000000035
+            },
+            "throughput": {
+              "p50": 66,
+              "p75": 55.5,
+              "p90": 33,
+              "p99": 28.5
+            },
+            "request_count": 12
+          }
+        }
+      },
+      {
+        "name": "Fireworks | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Fireworks",
+        "tag": "fireworks",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "repetition_penalty",
+          "logit_bias",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 80.47058823529412,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1782,
+          "p75": 2745.5,
+          "p90": 6748.199999999995,
+          "p99": 42437.60000000001
+        },
+        "throughput_last_30m": {
+          "p50": 67,
+          "p75": 53,
+          "p90": 33,
+          "p99": 15
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1782,
+              "p75": 2745.5,
+              "p90": 6748.199999999995,
+              "p99": 42437.60000000001
+            },
+            "throughput": {
+              "p50": 67,
+              "p75": 53,
+              "p90": 33,
+              "p99": 15
+            },
+            "request_count": 19
+          }
+        }
+      },
+      {
+        "name": "InferenceNet | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "InferenceNet",
+        "tag": "inference-net/us/fast",
+        "service_tier": "priority",
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "min_p",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "repetition_penalty",
+          "parallel_tool_calls",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 555,
+          "p75": 802,
+          "p90": 1292,
+          "p99": 3386.12
+        },
+        "throughput_last_30m": {
+          "p50": 182,
+          "p75": 143,
+          "p90": 113,
+          "p99": 51.879999999999995
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 555,
+              "p75": 802,
+              "p90": 1292,
+              "p99": 3386.12
+            },
+            "throughput": {
+              "p50": 182,
+              "p75": 143,
+              "p90": 113,
+              "p99": 51.879999999999995
+            },
+            "request_count": 1977
+          }
+        }
+      },
+      {
+        "name": "InferenceNet | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "InferenceNet",
+        "tag": "inference-net/fast",
+        "service_tier": "priority",
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "top_k",
+          "min_p",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "repetition_penalty",
+          "parallel_tool_calls",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.92277992277992,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 379,
+          "p75": 689,
+          "p90": 1310.0000000000005,
+          "p99": 12173.720000000005
+        },
+        "throughput_last_30m": {
+          "p50": 207,
+          "p75": 158.5,
+          "p90": 111.4,
+          "p99": 42.4
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 379,
+              "p75": 689,
+              "p90": 1310.0000000000005,
+              "p99": 12173.720000000005
+            },
+            "throughput": {
+              "p50": 207,
+              "p75": 158.5,
+              "p90": 111.4,
+              "p99": 42.4
+            },
+            "request_count": 365
+          }
+        }
+      },
+      {
+        "name": "Parasail | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Parasail",
+        "tag": "parasail/fp4",
+        "service_tier": null,
+        "quantization": "fp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "seed",
+          "stop",
+          "top_k",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": false,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.93021632937894,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1247,
+          "p75": 1963.5,
+          "p90": 2680.4,
+          "p99": 6630.470000000014
+        },
+        "throughput_last_30m": {
+          "p50": 99,
+          "p75": 70,
+          "p90": 51.2,
+          "p99": 18.12
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1247,
+              "p75": 1963.5,
+              "p90": 2680.4,
+              "p99": 6630.470000000014
+            },
+            "throughput": {
+              "p50": 99,
+              "p75": 70,
+              "p90": 51.2,
+              "p99": 18.12
+            },
+            "request_count": 642
+          }
+        }
+      },
+      {
+        "name": "Modal | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Modal",
+        "tag": "modal/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "stop",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": false,
+          "auto": false,
+          "required": false,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 802,
+          "p75": 1538.5,
+          "p90": 3721,
+          "p99": 8913.849999999979
+        },
+        "throughput_last_30m": {
+          "p50": 99.5,
+          "p75": 70.25,
+          "p90": 48,
+          "p99": 17.57
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 802,
+              "p75": 1538.5,
+              "p90": 3721,
+              "p99": 8913.849999999979
+            },
+            "throughput": {
+              "p50": 99.5,
+              "p75": 70.25,
+              "p90": 48,
+              "p99": 17.57
+            },
+            "request_count": 1316
+          }
+        }
+      },
+      {
+        "name": "BaseTen | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "BaseTen",
+        "tag": "baseten/fp8",
+        "service_tier": null,
+        "quantization": "fp8",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": false,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2170.5,
+          "p75": 3698.75,
+          "p90": 5364.599999999998,
+          "p99": 11693.659999999985
+        },
+        "throughput_last_30m": {
+          "p50": 38,
+          "p75": 31,
+          "p90": 23,
+          "p99": 12
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2170.5,
+              "p75": 3698.75,
+              "p90": 5364.599999999998,
+              "p99": 11693.659999999985
+            },
+            "throughput": {
+              "p50": 38,
+              "p75": 31,
+              "p90": 23,
+              "p99": 12
+            },
+            "request_count": 2650
+          }
+        }
+      },
+      {
+        "name": "Together | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Together",
+        "tag": "together",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "repetition_penalty",
+          "logit_bias",
+          "min_p",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 98.9873417721519,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1608,
+          "p75": 2087,
+          "p90": 2718.8,
+          "p99": 5191.680000000004
+        },
+        "throughput_last_30m": {
+          "p50": 36,
+          "p75": 30,
+          "p90": 24,
+          "p99": 15
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1608,
+              "p75": 2087,
+              "p90": 2718.8,
+              "p99": 5191.680000000004
+            },
+            "throughput": {
+              "p50": 36,
+              "p75": 30,
+              "p90": 24,
+              "p99": 15
+            },
+            "request_count": 853
+          }
+        }
+      },
+      {
+        "name": "Moonshot AI | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000002",
+          "completion": "0.00001",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Moonshot AI",
+        "tag": "moonshotai/mxfp4",
+        "service_tier": null,
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "structured_outputs",
+          "response_format",
+          "tool_choice",
+          "tools",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 4948,
+          "p75": 6895,
+          "p90": 9011,
+          "p99": 12674.759999999993
+        },
+        "throughput_last_30m": {
+          "p50": 25,
+          "p75": 19,
+          "p90": 14,
+          "p99": 8
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 4948,
+              "p75": 6895,
+              "p90": 9011,
+              "p99": 12674.759999999993
+            },
+            "throughput": {
+              "p50": 25,
+              "p75": 19,
+              "p90": 14,
+              "p99": 8
+            },
+            "request_count": 1445
+          }
+        }
+      },
+      {
+        "name": "Azure | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000023",
+          "completion": "0.0000115",
+          "input_cache_read": "0.00000023",
+          "discount": 0
+        },
+        "provider_name": "Azure",
+        "tag": "azure",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 262144,
+        "max_prompt_tokens": 1000000,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "max_completion_tokens",
+          "tools",
+          "tool_choice",
+          "response_format",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1353,
+          "p75": 1597,
+          "p90": 1983.4000000000003,
+          "p99": 2774.479999999996
+        },
+        "throughput_last_30m": {
+          "p50": 54,
+          "p75": 46,
+          "p90": 37,
+          "p99": 26.72
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1353,
+              "p75": 1597,
+              "p90": 1983.4000000000003,
+              "p99": 2774.479999999996
+            },
+            "throughput": {
+              "p50": 54,
+              "p75": 46,
+              "p90": 37,
+              "p99": 26.72
+            },
+            "request_count": 375
+          }
+        }
+      },
+      {
+        "name": "Alibaba | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000023",
+          "completion": "0.0000115",
+          "input_cache_read": "0.00000023",
+          "discount": 0
+        },
+        "provider_name": "Alibaba",
+        "tag": "alibaba",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "presence_penalty",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 93.18181818181817,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2008,
+          "p75": 2876,
+          "p90": 4004,
+          "p99": 12030.199999999993
+        },
+        "throughput_last_30m": {
+          "p50": 47,
+          "p75": 38,
+          "p90": 26,
+          "p99": 8.95
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2008,
+              "p75": 2876,
+              "p90": 4004,
+              "p99": 12030.199999999993
+            },
+            "throughput": {
+              "p50": 47,
+              "p75": 38,
+              "p90": 26,
+              "p99": 8.95
+            },
+            "request_count": 121
+          }
+        }
+      },
+      {
+        "name": "Fireworks | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000025",
+          "completion": "0.0000125",
+          "input_cache_read": "0.00000025",
+          "discount": 0
+        },
+        "provider_name": "Fireworks",
+        "tag": "fireworks/us",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "repetition_penalty",
+          "logit_bias",
+          "logprobs",
+          "top_logprobs",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 80.08658008658008,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1696,
+          "p75": 3839.5,
+          "p90": 5509.600000000004,
+          "p99": 11567.910000000054
+        },
+        "throughput_last_30m": {
+          "p50": 93,
+          "p75": 55.75,
+          "p90": 29.7,
+          "p99": 15.67
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1696,
+              "p75": 3839.5,
+              "p90": 5509.600000000004,
+              "p99": 11567.910000000054
+            },
+            "throughput": {
+              "p50": 93,
+              "p75": 55.75,
+              "p90": 29.7,
+              "p99": 15.67
+            },
+            "request_count": 174
+          }
+        }
+      },
+      {
+        "name": "PrimaLabs | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000035",
+          "completion": "0.000016",
+          "input_cache_read": "0.00000025",
+          "discount": 0
+        },
+        "provider_name": "PrimaLabs",
+        "tag": "primalabs/fast",
+        "service_tier": "priority",
+        "quantization": "mxfp4",
+        "max_completion_tokens": 32768,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "frequency_penalty",
+          "presence_penalty",
+          "stop",
+          "seed",
+          "max_tokens",
+          "response_format",
+          "structured_outputs",
+          "logprobs",
+          "top_logprobs",
+          "tools",
+          "tool_choice",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 476,
+          "p75": 579.5,
+          "p90": 1068,
+          "p99": 3624.0000000000127
+        },
+        "throughput_last_30m": {
+          "p50": 121,
+          "p75": 108,
+          "p90": 95,
+          "p99": 52.3
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 476,
+              "p75": 579.5,
+              "p90": 1068,
+              "p99": 3624.0000000000127
+            },
+            "throughput": {
+              "p50": 121,
+              "p75": 108,
+              "p90": 95,
+              "p99": 52.3
+            },
+            "request_count": 555
+          }
+        }
+      },
+      {
+        "name": "Amazon Bedrock | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000004",
+          "completion": "0.00002",
+          "input_cache_read": "0.0000002",
+          "input_cache_write": "0.000005",
+          "discount": 0
+        },
+        "provider_name": "Amazon Bedrock",
+        "tag": "amazon-bedrock/us-east-2",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "top_k",
+          "stop",
+          "seed",
+          "tools",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 2756,
+          "p75": 3502,
+          "p90": 4720,
+          "p99": 14326.799999999985
+        },
+        "throughput_last_30m": {
+          "p50": 101,
+          "p75": 57,
+          "p90": 37,
+          "p99": 12
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 2756,
+              "p75": 3502,
+              "p90": 4720,
+              "p99": 14326.799999999985
+            },
+            "throughput": {
+              "p50": 101,
+              "p75": 57,
+              "p90": 37,
+              "p99": 12
+            },
+            "request_count": 2381
+          }
+        }
+      },
+      {
+        "name": "Moonshot AI | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000004",
+          "completion": "0.00002",
+          "input_cache_read": "0.0000002",
+          "discount": 0
+        },
+        "provider_name": "Moonshot AI",
+        "tag": "moonshotai/highspeed",
+        "service_tier": "priority",
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "structured_outputs",
+          "response_format",
+          "tool_choice",
+          "tools",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3111,
+          "p75": 3755,
+          "p90": 4415.5,
+          "p99": 8233.9
+        },
+        "throughput_last_30m": {
+          "p50": 125.5,
+          "p75": 98,
+          "p90": 73.20000000000002,
+          "p99": 40.03
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3111,
+              "p75": 3755,
+              "p90": 4415.5,
+              "p99": 8233.9
+            },
+            "throughput": {
+              "p50": 125.5,
+              "p75": 98,
+              "p90": 73.20000000000002,
+              "p99": 40.03
+            },
+            "request_count": 306
+          }
+        }
+      },
+      {
+        "name": "Particle AI | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000004014",
+          "completion": "0.000017765",
+          "input_cache_read": "0.000000269",
+          "discount": 0
+        },
+        "provider_name": "Particle AI",
+        "tag": "particle-ai/mxfp4/fast",
+        "service_tier": "priority",
+        "quantization": "mxfp4",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "top_k",
+          "min_p",
+          "max_tokens",
+          "stop",
+          "seed",
+          "frequency_penalty",
+          "presence_penalty",
+          "repetition_penalty",
+          "logit_bias",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "parallel_tool_calls",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 250,
+          "p75": 433,
+          "p90": 767.4000000000001,
+          "p99": 1902.920000000002
+        },
+        "throughput_last_30m": {
+          "p50": 138,
+          "p75": 110,
+          "p90": 90,
+          "p99": 49.85
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 250,
+              "p75": 433,
+              "p90": 767.4000000000001,
+              "p99": 1902.920000000002
+            },
+            "throughput": {
+              "p50": 138,
+              "p75": 110,
+              "p90": 90,
+              "p99": 49.85
+            },
+            "request_count": 3717
+          }
+        }
+      },
+      {
+        "name": "Amazon Bedrock | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000044",
+          "completion": "0.000022",
+          "input_cache_read": "0.00000022",
+          "input_cache_write": "0.0000055",
+          "discount": 0
+        },
+        "provider_name": "Amazon Bedrock",
+        "tag": "amazon-bedrock/us-east-1",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 128000,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "top_k",
+          "stop",
+          "seed",
+          "tools",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": false
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 1618,
+          "p75": 2082,
+          "p90": 3090.800000000003,
+          "p99": 8932.400000000001
+        },
+        "throughput_last_30m": {
+          "p50": 139,
+          "p75": 98,
+          "p90": 71,
+          "p99": 38
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 1618,
+              "p75": 2082,
+              "p90": 3090.800000000003,
+              "p99": 8932.400000000001
+            },
+            "throughput": {
+              "p50": 139,
+              "p75": 98,
+              "p90": 71,
+              "p99": 38
+            },
+            "request_count": 217
+          }
+        }
+      },
+      {
+        "name": "Alibaba | moonshotai/kimi-k3.1-pro-20261023",
+        "model_id": "moonshotai/kimi-k3.1-pro",
+        "model_name": "MoonshotAI: Kimi K3.1 Pro",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000046",
+          "completion": "0.000023",
+          "input_cache_read": "0.00000023",
+          "discount": 0
+        },
+        "provider_name": "Alibaba",
+        "tag": "alibaba/prime",
+        "service_tier": "priority",
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "presence_penalty",
+          "response_format",
+          "structured_outputs",
+          "tools",
+          "tool_choice",
+          "logprobs",
+          "top_logprobs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": true,
+        "native_tools": {},
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3705,
+          "p75": 4424,
+          "p90": 5557,
+          "p99": 8017.040000000001
+        },
+        "throughput_last_30m": {
+          "p50": 72,
+          "p75": 48,
+          "p90": 34,
+          "p99": 22.8
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3705,
+              "p75": 4424,
+              "p90": 5557,
+              "p99": 8017.040000000001
+            },
+            "throughput": {
+              "p50": 72,
+              "p75": 48,
+              "p90": 34,
+              "p99": 22.8
+            },
+            "request_count": 145
+          }
+        }
+      }
+    ]
+  }
+}

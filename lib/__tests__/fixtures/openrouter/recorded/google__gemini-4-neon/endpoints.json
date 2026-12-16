@@ -1,0 +1,457 @@
+{
+  "data": {
+    "id": "google/gemini-4-neon",
+    "name": "Google: Gemini 4 Neon",
+    "created": 1795006977,
+    "description": "Gemini 4 Neon is a fast, mid-priced model in the Gemini 4 family from Google, built for coding and agentic work. It is suited for repository and terminal coding, web...",
+    "architecture": {
+      "tokenizer": "Gemini",
+      "instruct_type": null,
+      "modality": "text+image+file+audio+video->text",
+      "input_modalities": [
+        "audio",
+        "file",
+        "image",
+        "text",
+        "video"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpoints": [
+      {
+        "name": "Google AI Studio | google/gemini-4-neon-20261118",
+        "model_id": "google/gemini-4-neon",
+        "model_name": "Google: Gemini 4 Neon",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000015",
+          "completion": "0.0000075",
+          "image": "0.0000015",
+          "audio": "0.0000015",
+          "input_audio_cache": "0.000000075",
+          "web_search": "0.014",
+          "internal_reasoning": "0.0000075",
+          "input_cache_read": "0.000000075",
+          "input_cache_write": "0.0000000416666666666667",
+          "discount": 0
+        },
+        "provider_name": "Google AI Studio",
+        "tag": "google-ai-studio/flex",
+        "service_tier": "flex",
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.93055555555556,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "google_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3667,
+          "p75": 4487.75,
+          "p90": 6783.4,
+          "p99": 27399.41999999998
+        },
+        "throughput_last_30m": {
+          "p50": 94,
+          "p75": 61,
+          "p90": 36,
+          "p99": 14
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3667,
+              "p75": 4487.75,
+              "p90": 6783.4,
+              "p99": 27399.41999999998
+            },
+            "throughput": {
+              "p50": 94,
+              "p75": 61,
+              "p90": 36,
+              "p99": 14
+            },
+            "request_count": 6374
+          }
+        }
+      },
+      {
+        "name": "Google AI Studio | google/gemini-4-neon-20261118",
+        "model_id": "google/gemini-4-neon",
+        "model_name": "Google: Gemini 4 Neon",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000003",
+          "completion": "0.000015",
+          "image": "0.000003",
+          "audio": "0.000003",
+          "input_audio_cache": "0.00000015",
+          "web_search": "0.014",
+          "internal_reasoning": "0.000015",
+          "input_cache_read": "0.00000015",
+          "input_cache_write": "0.0000000833333333333333",
+          "discount": 0
+        },
+        "provider_name": "Google AI Studio",
+        "tag": "google-ai-studio",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 65536,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.93055555555556,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "google_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3936.5,
+          "p75": 5421,
+          "p90": 8637.700000000008,
+          "p99": 37808.89
+        },
+        "throughput_last_30m": {
+          "p50": 87,
+          "p75": 48,
+          "p90": 28,
+          "p99": 10
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3936.5,
+              "p75": 5421,
+              "p90": 8637.700000000008,
+              "p99": 37808.89
+            },
+            "throughput": {
+              "p50": 87,
+              "p75": 48,
+              "p90": 28,
+              "p99": 10
+            },
+            "request_count": 9196
+          }
+        }
+      },
+      {
+        "name": "Google | google/gemini-4-neon-20261118",
+        "model_id": "google/gemini-4-neon",
+        "model_name": "Google: Gemini 4 Neon",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.000003",
+          "completion": "0.000015",
+          "image": "0.000003",
+          "audio": "0.000003",
+          "input_audio_cache": "0.00000015",
+          "web_search": "0.014",
+          "internal_reasoning": "0.000015",
+          "input_cache_read": "0.00000015",
+          "input_cache_write": "0.0000000833333333333333",
+          "discount": 0
+        },
+        "provider_name": "Google",
+        "tag": "google-vertex/global",
+        "service_tier": null,
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "stop",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": 100,
+        "uptime_last_1d": 99.86111111111111,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "google_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3762.5,
+          "p75": 5697.25,
+          "p90": 9808.700000000003,
+          "p99": 32527.00000000006
+        },
+        "throughput_last_30m": {
+          "p50": 68,
+          "p75": 46,
+          "p90": 26,
+          "p99": 9
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3762.5,
+              "p75": 5697.25,
+              "p90": 9808.700000000003,
+              "p99": 32527.00000000006
+            },
+            "throughput": {
+              "p50": 68,
+              "p75": 46,
+              "p90": 26,
+              "p99": 9
+            },
+            "request_count": 105557
+          }
+        }
+      },
+      {
+        "name": "Google | google/gemini-4-neon-20261118",
+        "model_id": "google/gemini-4-neon",
+        "model_name": "Google: Gemini 4 Neon",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000054",
+          "completion": "0.000027",
+          "image": "0.0000054",
+          "audio": "0.0000054",
+          "input_audio_cache": "0.00000027",
+          "web_search": "0.014",
+          "internal_reasoning": "0.000027",
+          "input_cache_read": "0.00000027",
+          "input_cache_write": "0.00000015",
+          "discount": 0
+        },
+        "provider_name": "Google",
+        "tag": "google-vertex/global/priority",
+        "service_tier": "priority",
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "stop",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": null,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "google_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3900,
+          "p75": 5374.25,
+          "p90": 6515.700000000001,
+          "p99": 36593.779999999955
+        },
+        "throughput_last_30m": {
+          "p50": 46,
+          "p75": 25,
+          "p90": 14.4,
+          "p99": 6.52
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3900,
+              "p75": 5374.25,
+              "p90": 6515.700000000001,
+              "p99": 36593.779999999955
+            },
+            "throughput": {
+              "p50": 46,
+              "p75": 25,
+              "p90": 14.4,
+              "p99": 6.52
+            },
+            "request_count": 54
+          }
+        }
+      },
+      {
+        "name": "Google AI Studio | google/gemini-4-neon-20261118",
+        "model_id": "google/gemini-4-neon",
+        "model_name": "Google: Gemini 4 Neon",
+        "context_length": 1048576,
+        "pricing": {
+          "prompt": "0.0000054",
+          "completion": "0.000027",
+          "image": "0.0000054",
+          "audio": "0.0000054",
+          "input_audio_cache": "0.00000027",
+          "web_search": "0.014",
+          "internal_reasoning": "0.000027",
+          "input_cache_read": "0.00000027",
+          "input_cache_write": "0.00000015",
+          "discount": 0
+        },
+        "provider_name": "Google AI Studio",
+        "tag": "google-ai-studio/priority",
+        "service_tier": "priority",
+        "quantization": "unknown",
+        "max_completion_tokens": 943718,
+        "max_prompt_tokens": null,
+        "supported_parameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "seed",
+          "response_format",
+          "tools",
+          "tool_choice",
+          "structured_outputs",
+          "reasoning_effort"
+        ],
+        "supports_tool_choice": {
+          "none": true,
+          "auto": true,
+          "required": true,
+          "function": true
+        },
+        "status": 0,
+        "uptime_last_30m": 100,
+        "uptime_last_5m": null,
+        "uptime_last_1d": 100,
+        "supports_implicit_caching": false,
+        "native_tools": {
+          "openrouter:web_search": {
+            "type": "google_search"
+          }
+        },
+        "supports_voice_cloning": false,
+        "supports_multiple_audio_references": false,
+        "supports_image_reference": false,
+        "supports_diarization": false,
+        "latency_last_30m": {
+          "p50": 3588,
+          "p75": 4683,
+          "p90": 7694,
+          "p99": 12635.719999999996
+        },
+        "throughput_last_30m": {
+          "p50": 92.5,
+          "p75": 55,
+          "p90": 23,
+          "p99": 10
+        },
+        "perf_last_30m_by_workload": {
+          "text_generation": {
+            "latency": {
+              "p50": 3588,
+              "p75": 4683,
+              "p90": 7694,
+              "p99": 12635.719999999996
+            },
+            "throughput": {
+              "p50": 92.5,
+              "p75": 55,
+              "p90": 23,
+              "p99": 10
+            },
+            "request_count": 157
+          }
+        }
+      }
+    ]
+  }
+}
